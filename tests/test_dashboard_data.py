@@ -71,19 +71,6 @@ def _openmeteo_stubbado(mm_por_hora: float = 1.0):
         yield rsps
 
 
-def _serie_horaria(codigo: str, lat: float, lon: float, nome: str, valores: dict, inicio: str) -> pd.DataFrame:
-    horas = pd.date_range(inicio, periods=len(valores), freq="h", tz="UTC")
-    return pd.DataFrame(
-        {
-            "data_hora": horas,
-            "chuva_mm": list(valores.values()),
-            "codigo_estacao": codigo,
-            "nome_estacao": nome,
-            "uf": "SP",
-            "latitude": lat,
-            "longitude": lon,
-        }
-    )
 def test_exportar_dashboard_levanta_erro_se_setores_nao_existem(tmp_path: Path):
     with pytest.raises(ExportacaoDashboardError):
         exportar_dashboard("SP", tmp_path, tmp_path / "export")
@@ -140,7 +127,9 @@ def test_exportar_dashboard_fonte_openmeteo_fim_a_fim(tmp_path: Path, setores):
 
     gdf = gpd.read_file(saida / "setores_sp.geojson")
     assert set(gdf["fonte_estacao"]) == {"openmeteo"}
-    assert set(gdf["codigo_estacao"]) == {"openmeteo"}
+    # Fóssil da ingestão INMET/ANA: era sempre "openmeteo" e só alimentava
+    # um ramo morto do front-end.
+    assert "codigo_estacao" not in gdf.columns
     # Dado morto: nenhum consumidor do dashboard lia `nome_estacao`.
     assert "nome_estacao" not in gdf.columns
 
@@ -361,7 +350,7 @@ def test_exportar_dashboard_propaga_campos_do_beluga_para_o_geojson(tmp_path: Pa
     gdf = gpd.read_file(saida / "setores_sp.geojson")
     assert list(gdf.columns) == [
         "num_setor", "munic", "grau_risco", "chuva_24h", "chuva_72h", "distancia_km",
-        "fonte_estacao", "codigo_estacao", "bl_fonte", "bl_produto", "bl_licenca",
+        "fonte_estacao", "bl_fonte", "bl_produto", "bl_licenca",
         "orgao_exec", "bl_sob_cp", "bl_cp_frac", "geometry",
     ]
     assert gdf["bl_produto"].tolist() == ["setorizacao_risco", "ponto_risco"]

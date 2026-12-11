@@ -1522,22 +1522,9 @@
     sincronizarNavegacao(tinhaMunicipio ? "push" : "replace");
   }
 
-  function encontrarCodigoEstacao(nomeMunicipio) {
-    // Usa o vínculo já resolvido no pipeline (codigo_estacao por setor) em vez de comparar
-    // nomes: com fonte="inmet" a estação mais próxima raramente tem o nome do município.
-    // Percorre todos os setores do município (não só o primeiro): com fonte="inmet" setores
-    // do mesmo município podem apontar para estações diferentes, e nem todas têm série válida.
-    for (const f of setoresGeoJSON.features) {
-      if (f.properties.munic !== nomeMunicipio) continue;
-      const codigo = f.properties.codigo_estacao;
-      if (codigo && codigo !== "openmeteo" && series[codigo]) return codigo;
-    }
-    if (series[nomeMunicipio]) return nomeMunicipio;
-    return null;
-  }
-
   function atualizarGraficoParaMunicipio(nome) {
-    const codigo = encontrarCodigoEstacao(nome);
+    // A série de chuva é por município (series_<uf>.json), chaveada pelo nome.
+    const codigo = series[nome] ? nome : null;
     const rotulo = document.getElementById("estacaoRotulo");
     document.getElementById("tituloSerie").textContent = "Chuva em " + nome;
     document.getElementById("listaMunicipios").hidden = true;
@@ -1547,7 +1534,7 @@
       const vazio = document.getElementById("graficoVazio");
       vazio.hidden = false;
       vazio.innerHTML = "<strong>Sem série de chuva para " + escaparHtml(nome) + ".</strong>" +
-        "O cruzamento não encontrou estação com dado utilizável para este município.";
+        "A Open-Meteo não devolveu dado utilizável para este município.";
       rotulo.textContent = "";
       if (grafico) { grafico.destroy(); grafico = null; }
       return;
@@ -2885,10 +2872,7 @@
 
   function tooltipSetor(p, quando) {
     const campo = estado.janela === 24 ? "chuva_24h" : "chuva_72h";
-    const linhaFonte = p.fonte_estacao === "openmeteo"
-      ? `Fonte: ${(p.fonte_estacao || "—").toUpperCase()}`
-      : `Estação a ${p.distancia_km != null ? p.distancia_km.toFixed(2) : "—"}km ` +
-        `(${(p.fonte_estacao || "—").toUpperCase()})`;
+    const linhaFonte = `Fonte: ${(p.fonte_estacao || "—").toUpperCase()}`;
     // Com mais de uma fonte no recorte, de qual levantamento vem o setor é
     // parte do que ele diz.
     const linhaMapeamento = fontesDaUf.length > 1
@@ -3213,8 +3197,8 @@
     }).join("");
   }
 
-  function renderizarGrafico(codigoEstacao) {
-    const dados = series[codigoEstacao];
+  function renderizarGrafico(municipio) {
+    const dados = series[municipio];
     if (!dados) return;
     document.getElementById("graficoCaixa").hidden = false;
     document.getElementById("graficoVazio").hidden = true;

@@ -56,7 +56,7 @@ DIAS_HISTORICO_CRUZAMENTO = 4
 # decisão de apresentação, e o pipeline não conta setor.
 PROPRIEDADES_SETOR = [
     "num_setor", "munic", "grau_risco",
-    "chuva_24h", "chuva_72h", "distancia_km", "fonte_estacao", "codigo_estacao",
+    "chuva_24h", "chuva_72h", "distancia_km", "fonte_estacao",
     "bl_fonte", "bl_produto", "bl_licenca", "orgao_exec", "bl_sob_cp", "bl_cp_frac",
 ]
 
@@ -98,8 +98,7 @@ def _distancias_km(
     """Distância (km) entre cada centroide de setor e o ponto `(lat, lon)` consultado.
 
     Correspondência posicional (mesmo tamanho nas duas listas). Reprojeta os
-    dois lados para `CRS_METRICO` e divide por 1000, mesma convenção de
-    `src.processing.cruzamento.encontrar_estacao_mais_proxima`.
+    dois lados para `CRS_METRICO` e divide por 1000.
     """
     consultados = gpd.GeoSeries(
         [Point(lon, lat) for lat, lon in pontos], crs="EPSG:4326"
@@ -128,7 +127,7 @@ def _calcular_chuva_openmeteo(
     reaproveitada por todos os setores que compartilham o ponto, o que é o
     mecanismo real de economia de chamadas da grade.
 
-    Sem estação: `codigo_estacao` identifica a fonte, não uma estação real.
+    Sem estação: `fonte_estacao` identifica a fonte (sempre "openmeteo").
     Sem `pontos` (consulta no próprio centroide do setor), `distancia_km` é
     0.0 por construção. Com `pontos` (modo grade), o ponto consultado pode
     estar a quilômetros do centroide real do setor, e `distancia_km` traz a
@@ -173,7 +172,6 @@ def _calcular_chuva_openmeteo(
         resultado["distancia_km"] = _distancias_km(centroides, pontos)
     else:
         resultado["distancia_km"] = 0.0
-    resultado["codigo_estacao"] = "openmeteo"
     resultado["fonte_estacao"] = "openmeteo"
 
     for horas in janelas:

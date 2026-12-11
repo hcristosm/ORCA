@@ -78,7 +78,7 @@
       ["Classificação", item.classificacao || "sem grau"],
       ["Chuva 24h", formatarMm(item.chuva24)],
       ["Chuva 72h", formatarMm(item.chuva72)],
-      typeof item.distanciaKm === "number" ? ["Distância da estação", `${item.distanciaKm.toFixed(1)}km`] : null,
+      typeof item.distanciaKm === "number" ? ["Distância do ponto de chuva", `${item.distanciaKm.toFixed(1)}km`] : null,
       item.fonteEstacao ? ["Fonte da chuva", item.fonteEstacao] : null,
       item.orgao ? ["Órgão do mapeamento", item.orgao] : null,
       item.licenca ? ["Licença do mapeamento", item.licenca] : null,

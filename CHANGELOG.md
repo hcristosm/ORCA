@@ -21,6 +21,7 @@ Versões até a 1.0.0 usam o formato anterior, com seções
 
 ### REFACTOR
 - refactor(storage): o cache da Open-Meteo passa de `src/storage_cache_openmeteo.py` para `src/storage/cache_openmeteo.py`, dentro do pacote de persistência
+- refactor(export): sai o campo `codigo_estacao` dos setores e o código do dashboard que o lia. Sobrou da ingestão INMET/ANA, era sempre `openmeteo` e só alimentava ramos que nunca rodavam. O relatório chama a distância de "Distância do ponto de chuva", não mais "da estação"
 
 ## [3.0.1] - 2026-11-27
 
