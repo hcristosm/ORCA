@@ -10,6 +10,15 @@ O projeto segue [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 Versões até a 1.0.0 usam o formato anterior, com seções
 `Added`/`Changed`/`Fixed` do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
+## [Não publicado]
+
+### FEATURES
+- feat(dashboard): interface mais limpa no computador e no celular. O mapa vai de ponta a ponta, e as duas colunas laterais viram uma só, à esquerda. O cabeçalho cabe numa linha, os rótulos saem da caixa alta e as seções são separadas por fio, sem caixas
+- feat(dashboard): a legenda nasce recolhida num botão com as amostras dos graus e abre para cima com rolagem; aberta, cobria boa parte do mapa. As camadas viram um botão no canto
+
+### FIXES
+- fix(dashboard): os avisos do INMET nascem desligados no mapa e com preenchimento mais leve. Somados, pintavam o estado inteiro e escondiam os setores. A lista ao lado continua, e clicar num aviso liga a camada
+
 ## [3.0.1] - 2026-11-27
 
 ### CHORE

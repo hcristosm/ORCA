@@ -169,7 +169,8 @@
 
 <div class="shell" id="vistaMapa">
 
-  <!-- coluna de contexto: onde eu estou, quantos s&atilde;o, e a linha que eu desenhei -->
+  <!-- painel lateral: recorte, contadores, r&eacute;gua, setores em aten&ccedil;&atilde;o, avisos e munic&iacute;pios.
+       Uma coluna s&oacute;, para o mapa ficar com o resto da tela. -->
   <aside class="coluna coluna-contexto">
     <nav class="navegacao" aria-label="Navega&ccedil;&atilde;o">
       <button type="button" class="botao-voltar" id="botaoVoltar" hidden>
@@ -208,27 +209,7 @@
       </div>
     </section>
 
-    <div class="selo" id="selo" aria-live="polite">Carregando dados&hellip;</div>
-    <div class="agora" id="agora" hidden></div>
-
-    <footer>
-      <span>Dados p&uacute;blicos da CPRM/SGB e de prefeituras, IBGE, Open-Meteo, INMET, RainViewer e NOAA.
-        Site est&aacute;tico, atualizado diariamente. C&oacute;digo sob AGPL-3.0-or-later.</span>
-      <span>
-        <a href="#creditos" data-ancora="creditos">Cr&eacute;ditos e licen&ccedil;as</a> &middot;
-        <a href="https://github.com/hcristosm/ORCA#readme">Sobre o projeto</a> &middot;
-        <a href="https://github.com/hcristosm/ORCA">GitHub <svg class="icone"><use href="icons/sprite.svg#icon-external-link"></use></svg></a>
-      </span>
-    </footer>
-  </aside>
-
-  <div class="coluna coluna-mapa">
-    <div id="mapa"></div>
-    <div class="cartao-setor" id="cartaoSetor" role="dialog" aria-label="Setor selecionado" hidden></div>
-  </div>
-
-  <div class="coluna coluna-painel">
-    <section class="bloco">
+      <section class="bloco">
       <div class="bloco-cabecalho">
         <h2 id="tituloTabela">Setores em aten&ccedil;&atilde;o</h2>
         <div class="bloco-cabecalho-acoes">
@@ -298,7 +279,26 @@
       <ul class="lista-municipios" id="listaMunicipios"></ul>
       <div class="vazio" id="graficoVazio" hidden></div>
     </section>
+
+    <div class="selo" id="selo" aria-live="polite">Carregando dados&hellip;</div>
+    <div class="agora" id="agora" hidden></div>
+
+    <footer>
+      <span>Dados p&uacute;blicos da CPRM/SGB e de prefeituras, IBGE, Open-Meteo, INMET, RainViewer e NOAA.
+        Site est&aacute;tico, atualizado diariamente. C&oacute;digo sob AGPL-3.0-or-later.</span>
+      <span>
+        <a href="#creditos" data-ancora="creditos">Cr&eacute;ditos e licen&ccedil;as</a> &middot;
+        <a href="https://github.com/hcristosm/ORCA#readme">Sobre o projeto</a> &middot;
+        <a href="https://github.com/hcristosm/ORCA">GitHub <svg class="icone"><use href="icons/sprite.svg#icon-external-link"></use></svg></a>
+      </span>
+    </footer>
+  </aside>
+
+  <div class="coluna coluna-mapa">
+    <div id="mapa"></div>
+    <div class="cartao-setor" id="cartaoSetor" role="dialog" aria-label="Setor selecionado" hidden></div>
   </div>
+
 </div>
 
 <div class="vista-areas" id="vistaAreas" hidden>
@@ -1901,7 +1901,10 @@
   // diferentes na mesma tela se contradiriam.
   function redesenharCamadaAvisos() {
     if (!mapa || !controleCamadas) return;
-    const estavaVisivel = camadaAvisosInmet ? mapa.hasLayer(camadaAvisosInmet) : true;
+    // Nasce desligada: somados, os polígonos do INMET cobriam o mapa inteiro e
+    // escondiam os setores. A lista ao lado mostra os avisos, e clicar num
+    // deles liga a camada (enquadrarAviso).
+    const estavaVisivel = camadaAvisosInmet ? mapa.hasLayer(camadaAvisosInmet) : false;
     if (camadaAvisosInmet) {
       controleCamadas.removeLayer(camadaAvisosInmet);
       mapa.removeLayer(camadaAvisosInmet);
@@ -1912,7 +1915,8 @@
     if (!features.length) return;
     camadaAvisosInmet = L.geoJSON({ type: "FeatureCollection", features }, {
       pane: "avisosInmet",
-      style: f => ({ color: corAviso(f.properties.aviso_cor), weight: 2, fillOpacity: 0.15 }),
+      // Preenchimento leve: os avisos se sobrepõem e, somados, pintavam o estado inteiro.
+      style: f => ({ color: corAviso(f.properties.aviso_cor), weight: 1.5, fillOpacity: 0.06 }),
       onEachFeature: (f, camada) => {
         camadasAvisoPorId[Number(f.properties.id)] = camada;
         camada.bindPopup(popupAvisoInmet(f.properties), { maxWidth: 340 });
@@ -2003,14 +2007,14 @@
 
     const legenda = L.control({ position: "bottomleft" });
     legenda.onAdd = function () {
-      // No celular a legenda nasce recolhida: aberta, cobria ~38% do mapa.
-      const recolhida = window.matchMedia("(max-width: 767px)").matches;
-      const caixa = L.DomUtil.create("div", "legenda" + (recolhida ? " recolhida" : ""));
+      // A legenda nasce recolhida em qualquer tela: aberta, cobria boa parte do
+      // mapa. Fechada, o botão já mostra as amostras dos graus presentes.
+      const caixa = L.DomUtil.create("div", "legenda recolhida");
       caixa.innerHTML =
-        `<button type="button" class="legenda-alternar" aria-expanded="${!recolhida}">Legenda</button>` +
+        `<button type="button" class="legenda-alternar" aria-expanded="false"></button>` +
         `<div class="legenda-conteudo"></div>`;
       legendaDiv = caixa.querySelector(".legenda-conteudo");
-      legendaDiv.innerHTML = conteudoLegenda();
+      atualizarLegenda();
       L.DomEvent.disableClickPropagation(caixa);
       L.DomEvent.disableScrollPropagation(caixa);
       caixa.addEventListener("click", ev => {
@@ -2035,7 +2039,8 @@
 
     camadaSetoresTodos = L.layerGroup();
     const overlays = { "Setores do estado inteiro": camadaSetoresTodos };
-    controleCamadas = L.control.layers(null, overlays, { position: "topright", collapsed: false }).addTo(mapa);
+    // Recolhido num botão: aberto, o controle ocupava o canto do mapa o tempo todo.
+    controleCamadas = L.control.layers(null, overlays, { position: "topright", collapsed: true }).addTo(mapa);
 
     const mapaDesteInit = mapa;
 
@@ -2868,7 +2873,14 @@
   }
 
   function atualizarLegenda() {
-    if (legendaDiv) legendaDiv.innerHTML = conteudoLegenda();
+    if (!legendaDiv) return;
+    legendaDiv.innerHTML = conteudoLegenda();
+    const botao = legendaDiv.parentElement.querySelector(".legenda-alternar");
+    if (botao) {
+      botao.innerHTML = `<span class="legenda-resumo" aria-hidden="true">` +
+        grausPresentes().map(chave => amostraHachura(hachuraPorGrau(chave))).join("") +
+        `</span>Legenda<svg class="icone legenda-seta"><use href="icons/sprite.svg#icon-chevron-up"></use></svg>`;
+    }
   }
 
   function tooltipSetor(p, quando) {
