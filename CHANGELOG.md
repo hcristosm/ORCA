@@ -12,6 +12,9 @@ Versões até a 1.0.0 usam o formato anterior, com seções
 
 ## [Não publicado]
 
+### CHORE
+- docs: o `CLAUDE.md` volta a ser versionado, com o mapa do projeto e as regras de publicação para quem chega ao código por um agente. Só local, ele já tinha sumido do disco sem ninguém notar
+
 ## [3.1.0] - 2026-12-11
 
 ### FEATURES
