@@ -15,8 +15,8 @@ authors:
     family-names: Leptokarydis
     orcid: "https://orcid.org/0009-0000-5877-5763"
     alias: hcristosm
-version: 3.0.1
-date-released: "2026-11-27"
+version: 3.1.0
+date-released: "2026-12-11"
 doi: 10.5281/zenodo.24606726
 license: AGPL-3.0-or-later
 repository-code: "https://github.com/hcristosm/ORCA"
