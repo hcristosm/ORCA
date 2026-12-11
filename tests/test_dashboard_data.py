@@ -211,7 +211,7 @@ def test_exportar_dashboard_openmeteo_triagem_municipio_por_chuva_prevista(tmp_p
 def test_exportar_dashboard_aceita_cache_openmeteo(tmp_path: Path, setores):
 
     from src.ingest.openmeteo import FORECAST_URL
-    from src.storage_cache_openmeteo import CacheOpenMeteo
+    from src.storage.cache_openmeteo import CacheOpenMeteo
 
     salvar_setores(setores, caminho_setores_beluga("SP", tmp_path))
     cache = CacheOpenMeteo(tmp_path / "cache.sqlite")

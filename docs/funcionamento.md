@@ -142,7 +142,7 @@ a mais que o ORCA passou a mostrar (18.908 antes, 21.429 agora) não geraram uma
 chamada a mais. Fora do orçamento fica a série por município, um ponto por
 município com setor, que cresceu em três (Belo Horizonte, Recife e Suzano).
 
-`src/storage_cache_openmeteo.py` guarda a chuva já baixada, e só hora passada,
+`src/storage/cache_openmeteo.py` guarda a chuva já baixada, e só hora passada,
 para previsão não virar chuva observada.
 
 ## Os arquivos publicados
@@ -283,7 +283,7 @@ data/                     GeoPackages locais (ignorados pelo git)
 | `src/ingest/openmeteo.py` | Chuva horária por coordenada, em lotes de 50 pontos |
 | `src/ingest/rate_limiter.py` | Ritmo das requisições, compartilhado |
 | `src/storage/` | Camada fina sobre GeoPackage. Não há banco de dados |
-| `src/storage_cache_openmeteo.py` | Cache SQLite da chuva já baixada |
+| `src/storage/cache_openmeteo.py` | Cache SQLite da chuva já baixada |
 | `src/processing/cruzamento.py` | Centroides e chuva acumulada na janela |
 | `src/processing/grade_espacial.py` | Grade adaptativa nacional |
 | `src/processing/previsao.py` | Trajetória de alerta de 72h |

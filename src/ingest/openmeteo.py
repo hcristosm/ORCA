@@ -24,7 +24,7 @@ cliente divide `pontos` em lotes de `tamanho_lote` (ver
 `TAMANHO_LOTE_PADRAO`) e faz uma chamada por lote, com uma pequena pausa
 entre elas.
 
-O parâmetro opcional `cache` (`src/storage_cache_openmeteo.py`) encolhe o
+O parâmetro opcional `cache` (`src/storage/cache_openmeteo.py`) encolhe o
 `past_days` pedido à API para só as horas que ainda faltam; sem ele, cada
 exportação consulta a janela inteira ao vivo, o que também é viável porque o
 custo por chamada é baixo.
@@ -44,7 +44,7 @@ import pandas as pd
 import requests
 
 from src.ingest.rate_limiter import RateLimiter
-from src.storage_cache_openmeteo import CacheOpenMeteo
+from src.storage.cache_openmeteo import CacheOpenMeteo
 
 logger = logging.getLogger(__name__)
 

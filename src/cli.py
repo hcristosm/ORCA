@@ -27,7 +27,7 @@ from src.export.dashboard_data import exportar_dashboard
 from src.export.indice_setores import gerar_indice_setores
 from src.export.nacional import ORCAMENTO_ALVO_PADRAO, exportar_nacional
 from src.ingest.beluga import BelugaFetchError, baixar_setores, contagens_publicadas
-from src.storage_cache_openmeteo import CacheOpenMeteo
+from src.storage.cache_openmeteo import CacheOpenMeteo
 
 app = typer.Typer(add_completion=False)
 

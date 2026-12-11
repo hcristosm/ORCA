@@ -31,7 +31,7 @@ from src.export.dashboard_data import exportar_dashboard
 from src.processing.cruzamento import centroides_4326
 from src.processing.grade_espacial import calibrar_tamanho_celula, mapear_para_grade
 from src.storage import ler_setores
-from src.storage_cache_openmeteo import CacheOpenMeteo
+from src.storage.cache_openmeteo import CacheOpenMeteo
 
 logger = logging.getLogger(__name__)
 

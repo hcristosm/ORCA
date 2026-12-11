@@ -7,7 +7,7 @@ import responses
 
 from src.ingest import openmeteo
 from src.ingest.openmeteo import FORECAST_URL, OpenMeteoFetchError, fetch_precipitacao_batch
-from src.storage_cache_openmeteo import CacheOpenMeteo
+from src.storage.cache_openmeteo import CacheOpenMeteo
 
 
 def _resposta(horas: list[str], series_chuva: list[list]) -> list[dict]:
@@ -185,7 +185,7 @@ def test_dias_historico_efetivo_sem_cache_retorna_original():
 
 def test_dias_historico_efetivo_cache_vazio_retorna_original(tmp_path):
     from src.ingest.openmeteo import _dias_historico_efetivo
-    from src.storage_cache_openmeteo import CacheOpenMeteo
+    from src.storage.cache_openmeteo import CacheOpenMeteo
 
     cache = CacheOpenMeteo(tmp_path / "cache.sqlite")
     agora = pd.Timestamp("2026-08-10T12:00", tz="UTC")
@@ -199,7 +199,7 @@ def test_dias_historico_efetivo_tudo_cacheado_retorna_minimo(tmp_path):
         _dias_historico_efetivo,
         _horas_no_intervalo,
     )
-    from src.storage_cache_openmeteo import CacheOpenMeteo
+    from src.storage.cache_openmeteo import CacheOpenMeteo
 
     cache = CacheOpenMeteo(tmp_path / "cache.sqlite")
     ponto = (-23.5, -46.6)
@@ -217,7 +217,7 @@ def test_dias_historico_efetivo_tudo_cacheado_retorna_minimo(tmp_path):
 
 def test_dias_historico_efetivo_so_ultimo_dia_faltando(tmp_path):
     from src.ingest.openmeteo import _dias_historico_efetivo, _horas_no_intervalo
-    from src.storage_cache_openmeteo import CacheOpenMeteo
+    from src.storage.cache_openmeteo import CacheOpenMeteo
 
     cache = CacheOpenMeteo(tmp_path / "cache.sqlite")
     ponto = (-23.5, -46.6)
@@ -237,7 +237,7 @@ def test_dias_historico_efetivo_so_ultimo_dia_faltando(tmp_path):
 
 def test_dias_historico_efetivo_ponto_nunca_visto_retorna_original(tmp_path):
     from src.ingest.openmeteo import _dias_historico_efetivo
-    from src.storage_cache_openmeteo import CacheOpenMeteo
+    from src.storage.cache_openmeteo import CacheOpenMeteo
 
     cache = CacheOpenMeteo(tmp_path / "cache.sqlite")
     agora = pd.Timestamp("2026-08-10T12:00", tz="UTC")
@@ -247,7 +247,7 @@ def test_dias_historico_efetivo_ponto_nunca_visto_retorna_original(tmp_path):
 
 def test_dias_historico_efetivo_pior_caso_entre_varios_pontos_domina(tmp_path):
     from src.ingest.openmeteo import _dias_historico_efetivo, _horas_no_intervalo
-    from src.storage_cache_openmeteo import CacheOpenMeteo
+    from src.storage.cache_openmeteo import CacheOpenMeteo
 
     cache = CacheOpenMeteo(tmp_path / "cache.sqlite")
     ponto_cacheado = (-23.5, -46.6)
@@ -300,7 +300,7 @@ def test_dias_historico_efetivo_ceil_cobre_ate_agora_nao_so_ate_corte(tmp_path):
 @responses.activate
 def test_fetch_variavel_batch_usa_cache_para_encolher_past_days(tmp_path):
     from src.ingest.openmeteo import _fetch_variavel_batch
-    from src.storage_cache_openmeteo import CacheOpenMeteo
+    from src.storage.cache_openmeteo import CacheOpenMeteo
 
     cache = CacheOpenMeteo(tmp_path / "cache.sqlite")
     ponto = (-23.5, -46.6)
@@ -346,7 +346,7 @@ def test_fetch_variavel_batch_usa_cache_para_encolher_past_days(tmp_path):
 @responses.activate
 def test_fetch_variavel_batch_grava_resposta_no_cache(tmp_path):
     from src.ingest.openmeteo import _fetch_variavel_batch
-    from src.storage_cache_openmeteo import CacheOpenMeteo
+    from src.storage.cache_openmeteo import CacheOpenMeteo
 
     cache = CacheOpenMeteo(tmp_path / "cache.sqlite")
     ponto = (-23.5, -46.6)

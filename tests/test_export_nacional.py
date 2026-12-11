@@ -15,7 +15,7 @@ from src.export.nacional import exportar_nacional
 from src.ingest import openmeteo
 from src.ingest.openmeteo import FORECAST_URL
 from src.storage import salvar_setores
-from src.storage_cache_openmeteo import CacheOpenMeteo
+from src.storage.cache_openmeteo import CacheOpenMeteo
 
 
 def _quadrado(cx: float, cy: float, lado: float = 0.01) -> Polygon:

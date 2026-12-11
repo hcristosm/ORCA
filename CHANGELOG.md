@@ -19,6 +19,9 @@ Versões até a 1.0.0 usam o formato anterior, com seções
 ### FIXES
 - fix(dashboard): os avisos do INMET nascem desligados no mapa e com preenchimento mais leve. Somados, pintavam o estado inteiro e escondiam os setores. A lista ao lado continua, e clicar num aviso liga a camada
 
+### REFACTOR
+- refactor(storage): o cache da Open-Meteo passa de `src/storage_cache_openmeteo.py` para `src/storage/cache_openmeteo.py`, dentro do pacote de persistência
+
 ## [3.0.1] - 2026-11-27
 
 ### CHORE

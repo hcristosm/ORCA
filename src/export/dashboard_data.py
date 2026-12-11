@@ -35,7 +35,7 @@ from src.processing.previsao import (
     trajetoria_chuva_72h,
 )
 from src.storage import ler_setores
-from src.storage_cache_openmeteo import CacheOpenMeteo
+from src.storage.cache_openmeteo import CacheOpenMeteo
 
 logger = logging.getLogger(__name__)
 
@@ -384,7 +384,7 @@ def exportar_dashboard(
     `src/export/nacional.py`).
 
     `cache_openmeteo`, se informado, é repassado para as buscas na
-    Open-Meteo (ver src/storage_cache_openmeteo.py).
+    Open-Meteo (ver src/storage/cache_openmeteo.py).
 
     Grava em `saida_dir`: `setores_<uf>.geojson`, `series_<uf>.json` (por
     município), `previsao_<uf>.json` e `meta_<uf>.json`. Retorna o conteúdo
