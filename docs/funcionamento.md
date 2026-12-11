@@ -294,7 +294,9 @@ data/                     GeoPackages locais (ignorados pelo git)
 O front-end é JavaScript puro, sem build. O `index.html` carrega o `comum.js`
 primeiro (ele expõe `window.ORCA`). Os cálculos sem DOM ficam em `calculo.js`;
 a versão de celular em `movel.js` e `perto.js`; "Minhas áreas" e relatórios em
-`areas-customizadas.js` e `relatorio.js`; o modo sem sinal em `sw.js`.
+`areas-customizadas.js` e `relatorio.js`; o modo sem sinal em `sw.js`. O
+`app.js`, carregado por último, é o painel em si: estado, mapa, busca,
+navegação, legenda, tabela e gráfico. O `index.html` fica só com a marcação.
 
 ## Testes e gates
 

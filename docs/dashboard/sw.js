@@ -14,7 +14,7 @@
    a pessoa visita aquela UF. */
 "use strict";
 
-const CACHE_CASCA = "orca-casca-v2";
+const CACHE_CASCA = "orca-casca-v3";
 const CACHE_CDN = "orca-cdn-v1";
 const CACHES_ATUAIS = [CACHE_CASCA, CACHE_CDN];
 const LIMITE_REDE_MS = 4000;
@@ -29,6 +29,7 @@ const CASCA = [
   "perto.js",
   "relatorio.js",
   "areas-customizadas.js",
+  "app.js",
   "municipios.json",
   "manifest.webmanifest",
   "icons/sprite.svg",
