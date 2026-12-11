@@ -1086,40 +1086,18 @@
   }
 
   // ------------------------------------------------- avisos: escopo e dia
-  // Macrorregiões do IBGE. A API traz um campo `regioes`, mas é o conjunto de
-  // regiões que o aviso toca -- não serve para saber a região da UF selecionada.
-  const REGIOES_UF = {
-    "Norte": ["ac", "am", "ap", "pa", "ro", "rr", "to"],
-    "Nordeste": ["al", "ba", "ce", "ma", "pb", "pe", "pi", "rn", "se"],
-    "Centro-Oeste": ["df", "go", "mt", "ms"],
-    "Sudeste": ["es", "mg", "rj", "sp"],
-    "Sul": ["pr", "rs", "sc"],
-  };
-  const ORDEM_SEVERIDADE = ["Grande Perigo", "Perigo", "Perigo Potencial"];
   const UM_DIA_MS = 86400000;
+  // A lógica sem DOM dos avisos (região, datas em Brasília, recorte por UF,
+  // ordem) mora em calculo.js, com teste em tests/js/calculo.html.
+  const {
+    REGIOES_UF, regiaoDaUf, dataAvisoInmet, diaBrasilia,
+    noEscopo, municipiosNoEscopo, compararAvisos,
+  } = window.ORCA.calculo;
 
   let escopoAvisos = "uf";
   let diaAvisos = "todos";
   let avisosInmetTodos = null;   // features | null (indisponível)
   let avisosInmetCarregou = false;
-
-  function regiaoDaUf(uf) {
-    return Object.keys(REGIOES_UF).find(r => REGIOES_UF[r].includes(uf)) || null;
-  }
-
-  // `inicio`/`fim` vêm como "AAAA-MM-DD HH:MM" no horário de Brasília, sem fuso no
-  // texto (confirmado na API em 2026-10-23). Brasília não tem horário de verão
-  // desde 2019, então -03:00 é fixo.
-  function dataAvisoInmet(texto) {
-    if (typeof texto !== "string") return null;
-    const casou = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/.exec(texto);
-    return casou ? dataValida(`${casou[1]}T${casou[2]}:00-03:00`) : null;
-  }
-
-  // en-CA devolve AAAA-MM-DD: compara como string e é o próprio value do select.
-  function diaBrasilia(d) {
-    return d.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
-  }
 
   function rotuloDia(chave) {
     if (chave === diaBrasilia(new Date())) return "Hoje";
@@ -1153,20 +1131,6 @@
     return ` em ${rotulo}`;
   }
 
-  function noEscopo(aviso, ufs) {
-    if (!ufs) return true;
-    const texto = String(aviso.municipios || "");
-    return ufs.some(uf => texto.includes(` - ${uf.toUpperCase()} (`));
-  }
-
-  // "Nome - UF (geocode),..." -- nomes de município não têm vírgula, então o
-  // split por vírgula basta para contar quantos entram no recorte atual.
-  function municipiosNoEscopo(aviso, ufs) {
-    const itens = String(aviso.municipios || "").split(",").filter(t => t.trim());
-    if (!ufs) return itens.length;
-    return itens.filter(t => ufs.some(uf => t.includes(` - ${uf.toUpperCase()} (`))).length;
-  }
-
   function avisosFiltrados() {
     if (!Array.isArray(avisosInmetTodos)) return [];
     const ufs = ufsDoEscopo();
@@ -1182,15 +1146,7 @@
         if (!ini || !fim) return false;
         return diaBrasilia(ini) <= diaAvisos && diaAvisos <= diaBrasilia(fim);
       })
-      .sort((a, b) => {
-        const posicao = s => {
-          const i = ORDEM_SEVERIDADE.indexOf(s);
-          return i < 0 ? ORDEM_SEVERIDADE.length : i;
-        };
-        const d = posicao(a.properties.severidade) - posicao(b.properties.severidade);
-        if (d !== 0) return d;
-        return String(a.properties.inicio || "").localeCompare(String(b.properties.inicio || ""));
-      });
+      .sort((a, b) => compararAvisos(a.properties, b.properties));
   }
 
   function prepararFiltrosAvisos() {

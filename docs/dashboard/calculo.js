@@ -298,6 +298,64 @@
       ufsConhecidas.has(m.uf) && !cobertos.has(`${m.uf}|${normalizarMunicipio(m.nome)}`));
   }
 
+  /* ------------------------------------------- avisos do INMET (sem DOM) */
+  // Macrorregiões do IBGE. A API traz um campo `regioes`, mas é o conjunto de
+  // regiões que o aviso toca -- não serve para saber a região da UF selecionada.
+  const REGIOES_UF = {
+    "Norte": ["ac", "am", "ap", "pa", "ro", "rr", "to"],
+    "Nordeste": ["al", "ba", "ce", "ma", "pb", "pe", "pi", "rn", "se"],
+    "Centro-Oeste": ["df", "go", "mt", "ms"],
+    "Sudeste": ["es", "mg", "rj", "sp"],
+    "Sul": ["pr", "rs", "sc"],
+  };
+  const ORDEM_SEVERIDADE = ["Grande Perigo", "Perigo", "Perigo Potencial"];
+
+  function regiaoDaUf(uf) {
+    return Object.keys(REGIOES_UF).find(r => REGIOES_UF[r].includes(uf)) || null;
+  }
+
+  // `inicio`/`fim` vêm como "AAAA-MM-DD HH:MM" no horário de Brasília, sem fuso no
+  // texto (confirmado na API em 2026-10-23). Brasília não tem horário de verão
+  // desde 2019, então -03:00 é fixo.
+  function dataAvisoInmet(texto) {
+    if (typeof texto !== "string") return null;
+    const casou = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/.exec(texto);
+    if (!casou) return null;
+    const d = new Date(`${casou[1]}T${casou[2]}:00-03:00`);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  // en-CA devolve AAAA-MM-DD: compara como string e é o próprio value do select.
+  function diaBrasilia(d) {
+    return d.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+  }
+
+  function noEscopo(aviso, ufs) {
+    if (!ufs) return true;
+    const texto = String(aviso.municipios || "");
+    return ufs.some(uf => texto.includes(` - ${uf.toUpperCase()} (`));
+  }
+
+  // "Nome - UF (geocode),..." -- nomes de município não têm vírgula, então o
+  // split por vírgula basta para contar quantos entram no recorte atual.
+  function municipiosNoEscopo(aviso, ufs) {
+    const itens = String(aviso.municipios || "").split(",").filter(t => t.trim());
+    if (!ufs) return itens.length;
+    return itens.filter(t => ufs.some(uf => t.includes(` - ${uf.toUpperCase()} (`))).length;
+  }
+
+  /* Ordem da lista de avisos: severidade (maior primeiro; desconhecida por
+     último) e, no empate, o que começa antes. */
+  function compararAvisos(a, b) {
+    const posicao = s => {
+      const i = ORDEM_SEVERIDADE.indexOf(s);
+      return i < 0 ? ORDEM_SEVERIDADE.length : i;
+    };
+    const d = posicao(a.severidade) - posicao(b.severidade);
+    if (d !== 0) return d;
+    return String(a.inicio || "").localeCompare(String(b.inicio || ""));
+  }
+
   window.ORCA = Object.assign(window.ORCA || {}, {
     calculo: Object.assign((window.ORCA && window.ORCA.calculo) || {}, {
       GRAUS,
@@ -322,6 +380,13 @@
       setoresProximos,
       trajetoria,
       veredito,
+      REGIOES_UF,
+      regiaoDaUf,
+      dataAvisoInmet,
+      diaBrasilia,
+      noEscopo,
+      municipiosNoEscopo,
+      compararAvisos,
     }),
   });
 })();

@@ -14,7 +14,7 @@
    a pessoa visita aquela UF. */
 "use strict";
 
-const CACHE_CASCA = "orca-casca-v3";
+const CACHE_CASCA = "orca-casca-v4";
 const CACHE_CDN = "orca-cdn-v1";
 const CACHES_ATUAIS = [CACHE_CASCA, CACHE_CDN];
 const LIMITE_REDE_MS = 4000;

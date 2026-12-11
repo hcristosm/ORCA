@@ -12,6 +12,9 @@ Versões até a 1.0.0 usam o formato anterior, com seções
 
 ## [Não publicado]
 
+### REFACTOR
+- refactor(dashboard): a lógica sem DOM dos avisos do INMET (região da UF, data da API lida em Brasília, dia em Brasília, recorte por UF, contagem de municípios e ordem por severidade) sai do `app.js` para o `calculo.js`, com 12 testes em `tests/js/calculo.html`. Antes ela não tinha teste nenhum. O service worker sobe para `orca-casca-v4`
+
 ### CHORE
 - docs: o `CLAUDE.md` volta a ser versionado, com o mapa do projeto e as regras de publicação para quem chega ao código por um agente. Só local, ele já tinha sumido do disco sem ninguém notar
 
