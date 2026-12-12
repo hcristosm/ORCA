@@ -1,0 +1,62 @@
+{
+  "fonte": "openmeteo",
+  "referencia": "2026-12-12T02:00:00+00:00",
+  "total_setores": 210,
+  "total_municipios": 26,
+  "horizonte_previsao_horas": 72,
+  "gerado_em": "2026-12-12T02:05:26.660118+00:00",
+  "setores": {
+    "coletado_em": "2026-12-11T01:27:33+00:00",
+    "mais_recente": "2026-04-22",
+    "contrato": "v1",
+    "fontes": [
+      {
+        "id": "br-sgb-setorizacao",
+        "nome": "Setorização de Risco Geológico (CPRM/SGB)",
+        "orgao": "Serviço Geológico do Brasil (SGB/CPRM)",
+        "licenca": "não declarada no serviço",
+        "setores": 189
+      },
+      {
+        "id": "br-ibge-bater-2010",
+        "nome": "Base Territorial Estatística de Áreas de Risco (BATER), IBGE e Cemaden",
+        "orgao": "IBGE, com as áreas de risco dos municípios monitorados pelo Cemaden",
+        "licenca": "não declarada",
+        "setores": 21
+      }
+    ]
+  },
+  "chuva": {
+    "fonte": "openmeteo",
+    "ate": "2026-12-12T02:00:00+00:00",
+    "consultado_em": "2026-12-12T02:05:26.660118+00:00"
+  },
+  "municipios": [
+    "ARENÁPOLIS",
+    "BARRA DO BUGRES",
+    "BARRA DO GARÇAS",
+    "COLNIZA",
+    "COMODORO",
+    "CUIABÁ",
+    "LUCAS DO RIO VERDE",
+    "LUCIARA",
+    "NOBRES",
+    "NOSSA SENHORA DO LIVRAMENTO",
+    "NOVA MUTUM",
+    "NOVA OLÍMPIA",
+    "NOVA XAVANTINA",
+    "PARANATINGA",
+    "PEIXOTO DE AZEVEDO",
+    "PONTES E LACERDA",
+    "PORTO ESPERIDIÃO",
+    "PRIMAVERA DO LESTE",
+    "RONDONÓPOLIS",
+    "SANTA TEREZINHA",
+    "SANTO ANTÔNIO DE LEVERGER",
+    "SINOP",
+    "SORRISO",
+    "SÃO FÉLIX DO ARAGUAIA",
+    "VÁRZEA GRANDE",
+    "ÁGUA BOA"
+  ]
+}

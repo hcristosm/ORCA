@@ -1,0 +1,56 @@
+{
+  "fonte": "openmeteo",
+  "referencia": "2026-12-12T02:00:00+00:00",
+  "total_setores": 246,
+  "total_municipios": 20,
+  "horizonte_previsao_horas": 72,
+  "gerado_em": "2026-12-12T02:03:08.819440+00:00",
+  "setores": {
+    "coletado_em": "2026-12-11T01:27:33+00:00",
+    "mais_recente": "2025-03-19",
+    "contrato": "v1",
+    "fontes": [
+      {
+        "id": "br-sgb-setorizacao",
+        "nome": "Setorização de Risco Geológico (CPRM/SGB)",
+        "orgao": "Serviço Geológico do Brasil (SGB/CPRM)",
+        "licenca": "não declarada no serviço",
+        "setores": 231
+      },
+      {
+        "id": "br-ibge-bater-2010",
+        "nome": "Base Territorial Estatística de Áreas de Risco (BATER), IBGE e Cemaden",
+        "orgao": "IBGE, com as áreas de risco dos municípios monitorados pelo Cemaden",
+        "licenca": "não declarada",
+        "setores": 15
+      }
+    ]
+  },
+  "chuva": {
+    "fonte": "openmeteo",
+    "ate": "2026-12-12T02:00:00+00:00",
+    "consultado_em": "2026-12-12T02:03:08.819440+00:00"
+  },
+  "municipios": [
+    "ALEXÂNIA",
+    "ANÁPOLIS",
+    "APARECIDA DE GOIÂNIA",
+    "CALDAS NOVAS",
+    "CERES",
+    "FORMOSA",
+    "GOIÁS",
+    "GOIÂNIA",
+    "ITAJÁ",
+    "JATAÍ",
+    "LAGOA SANTA",
+    "MINEIROS",
+    "NOVO GAMA",
+    "PIRENÓPOLIS",
+    "QUIRINÓPOLIS",
+    "SANTA HELENA DE GOIÁS",
+    "SANTA RITA DO ARAGUAIA",
+    "SENADOR CANEDO",
+    "SILVÂNIA",
+    "URUAÇU"
+  ]
+}

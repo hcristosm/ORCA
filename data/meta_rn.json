@@ -1,0 +1,60 @@
+{
+  "fonte": "openmeteo",
+  "referencia": "2026-12-12T02:00:00+00:00",
+  "total_setores": 190,
+  "total_municipios": 24,
+  "horizonte_previsao_horas": 72,
+  "gerado_em": "2026-12-12T02:12:41.235699+00:00",
+  "setores": {
+    "coletado_em": "2026-12-11T01:27:33+00:00",
+    "mais_recente": "2024-01-30",
+    "contrato": "v1",
+    "fontes": [
+      {
+        "id": "br-ibge-bater-2010",
+        "nome": "Base Territorial Estatística de Áreas de Risco (BATER), IBGE e Cemaden",
+        "orgao": "IBGE, com as áreas de risco dos municípios monitorados pelo Cemaden",
+        "licenca": "não declarada",
+        "setores": 96
+      },
+      {
+        "id": "br-sgb-setorizacao",
+        "nome": "Setorização de Risco Geológico (CPRM/SGB)",
+        "orgao": "Serviço Geológico do Brasil (SGB/CPRM)",
+        "licenca": "não declarada no serviço",
+        "setores": 94
+      }
+    ]
+  },
+  "chuva": {
+    "fonte": "openmeteo",
+    "ate": "2026-12-12T02:00:00+00:00",
+    "consultado_em": "2026-12-12T02:12:41.235699+00:00"
+  },
+  "municipios": [
+    "ALTO DO RODRIGUES",
+    "APODI",
+    "ASSÚ",
+    "CAICÓ",
+    "CANGUARETAMA",
+    "CARNAUBAIS",
+    "CEARÁ-MIRIM",
+    "FLORÂNIA",
+    "GOIANINHA",
+    "GUAMARÉ",
+    "IPANGUAÇU",
+    "ITAJÁ",
+    "JARDIM DE PIRANHAS",
+    "JUCURUTU",
+    "MACAÍBA",
+    "MOSSORÓ",
+    "NATAL",
+    "PARNAMIRIM",
+    "PATU",
+    "PENDÊNCIAS",
+    "PORTO DO MANGUE",
+    "SERRA NEGRA DO NORTE",
+    "SÃO GONÇALO DO AMARANTE",
+    "VÁRZEA"
+  ]
+}

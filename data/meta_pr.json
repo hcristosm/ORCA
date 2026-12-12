@@ -1,0 +1,83 @@
+{
+  "fonte": "openmeteo",
+  "referencia": "2026-12-12T02:00:00+00:00",
+  "total_setores": 388,
+  "total_municipios": 40,
+  "horizonte_previsao_horas": 72,
+  "gerado_em": "2026-12-12T02:12:41.460882+00:00",
+  "setores": {
+    "coletado_em": "2026-12-11T01:27:33+00:00",
+    "mais_recente": "2024-12-30",
+    "contrato": "v1",
+    "fontes": [
+      {
+        "id": "br-sgb-setorizacao",
+        "nome": "Setorização de Risco Geológico (CPRM/SGB)",
+        "orgao": "Serviço Geológico do Brasil (SGB/CPRM)",
+        "licenca": "não declarada no serviço",
+        "setores": 244
+      },
+      {
+        "id": "br-ibge-bater-2010",
+        "nome": "Base Territorial Estatística de Áreas de Risco (BATER), IBGE e Cemaden",
+        "orgao": "IBGE, com as áreas de risco dos municípios monitorados pelo Cemaden",
+        "licenca": "não declarada",
+        "setores": 117
+      },
+      {
+        "id": "pr-ponta-grossa-iplan",
+        "nome": "Áreas de risco de Ponta Grossa (cadastro territorial)",
+        "orgao": "Prefeitura de Ponta Grossa (IPLAN)",
+        "licenca": "dado público",
+        "setores": 27
+      }
+    ]
+  },
+  "chuva": {
+    "fonte": "openmeteo",
+    "ate": "2026-12-12T02:00:00+00:00",
+    "consultado_em": "2026-12-12T02:12:41.460882+00:00"
+  },
+  "municipios": [
+    "ALMIRANTE TAMANDARÉ",
+    "ANTONINA",
+    "ARAUCÁRIA",
+    "BARRACÃO",
+    "BOA VISTA DA APARECIDA",
+    "BOCAIÚVA DO SUL",
+    "CAMPINA GRANDE DO SUL",
+    "CAMPO LARGO",
+    "CAMPO MAGRO",
+    "CAPITÃO LEÔNIDAS MARQUES",
+    "CERRO AZUL",
+    "COLOMBO",
+    "CURITIBA",
+    "FAZENDA RIO GRANDE",
+    "FOZ DO IGUAÇU",
+    "FRANCISCO BELTRÃO",
+    "GENERAL CARNEIRO",
+    "GUARANIAÇU",
+    "GUARAQUEÇABA",
+    "GUARATUBA",
+    "ITAPERUÇU",
+    "JAGUARIAÍVA",
+    "LOANDA",
+    "PARANAGUÁ",
+    "PATO BRANCO",
+    "PINHAIS",
+    "PIRAQUARA",
+    "PONTA GROSSA",
+    "QUERÊNCIA DO NORTE",
+    "REALEZA",
+    "RIO BONITO DO IGUAÇU",
+    "RIO BRANCO DO SUL",
+    "RIO NEGRO",
+    "SANTA LÚCIA",
+    "SAUDADE DO IGUAÇU",
+    "SÃO JOSÉ DOS PINHAIS",
+    "SÃO MATEUS DO SUL",
+    "SÃO MIGUEL DO IGUAÇU",
+    "UMUARAMA",
+    "UNIÃO DA VITÓRIA"
+  ]
+}

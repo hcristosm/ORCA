@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORCA: Dashboard</title>
+<meta name="description" content="Setores de risco geológico mapeados pela CPRM/SGB e por prefeituras, cruzados com chuva recente e previsão (Open-Meteo), radar, raios e avisos do INMET.">
+<!-- 'unsafe-inline' em script-src/style-src é necessário porque o dashboard
+     usa <script>/style="" inline (site estático sem build step, sem
+     nonce/hash); a CSP ainda restringe de onde scripts/estilos/conexões
+     externas podem vir. -->
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'self';
+  script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net;
+  style-src 'self' 'unsafe-inline' https://unpkg.com;
+  img-src 'self' data: https://*.tile.openstreetmap.org https://tilecache.rainviewer.com https://realearth.ssec.wisc.edu;
+  font-src 'self';
+  connect-src 'self' https://servicodados.ibge.gov.br https://api.open-meteo.com https://api.rainviewer.com https://apiprevmet3.inmet.gov.br https://realearth.ssec.wisc.edu;
+  object-src 'none';
+  base-uri 'self';
+  frame-ancestors 'none';
+">
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/orca-32.png" sizes="32x32">
+<link rel="icon" href="icons/orca-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/orca-apple-180.png">
+<meta name="theme-color" content="#10161a">
+<link rel="stylesheet" href="style.css">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+</head>
+<body>
+
+<!-- Hachuras do grau de risco. Ficam num SVG do documento para que o Leaflet
+     possa referenciá-las como fill="url(#...)" nos polígonos: assim a cor
+     vermelha fica reservada para uma coisa só, limiar ultrapassado. -->
+<svg class="defs-hachura" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="hach-alto" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="9" height="9" fill="var(--hachura-fundo)"></rect>
+      <line x1="0" y1="0" x2="0" y2="9" stroke="var(--hachura-traco)" stroke-width="1.6"></line>
+    </pattern>
+    <pattern id="hach-muito-alto" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="7" height="7" fill="var(--hachura-fundo)"></rect>
+      <line x1="0" y1="0" x2="0" y2="7" stroke="var(--hachura-traco)" stroke-width="1.7"></line>
+      <line x1="0" y1="0" x2="7" y2="0" stroke="var(--hachura-traco)" stroke-width="1.7"></line>
+    </pattern>
+    <!-- Médio: mesma trama de linhas do Alto, na diagonal contrária. A direção
+         distingue sem sugerir "mais denso, logo mais grave". -->
+    <pattern id="hach-medio" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="9" height="9" fill="var(--hachura-fundo)"></rect>
+      <line x1="0" y1="0" x2="0" y2="9" stroke="var(--hachura-traco)" stroke-width="1.4"></line>
+    </pattern>
+    <pattern id="hach-baixo" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="var(--hachura-fundo)"></rect>
+      <circle cx="2" cy="2" r="1.15" fill="var(--hachura-traco)"></circle>
+      <circle cx="6" cy="6" r="1.15" fill="var(--hachura-traco)"></circle>
+    </pattern>
+    <!-- Sem grau tem trama própria, e não a padrão: "a fonte não classificou
+         este setor" é um fato do dado, diferente de "valor que não esperávamos". -->
+    <pattern id="hach-sem-grau" width="9" height="9" patternUnits="userSpaceOnUse">
+      <rect width="9" height="9" fill="var(--hachura-fundo)"></rect>
+      <circle cx="4.5" cy="4.5" r="1.1" fill="var(--hachura-traco)"></circle>
+    </pattern>
+    <pattern id="hach-padrao" width="9" height="9" patternUnits="userSpaceOnUse">
+      <rect width="9" height="9" fill="var(--hachura-fundo)"></rect>
+    </pattern>
+  </defs>
+</svg>
+
+<header class="faceplate">
+  <div class="faceplate-interno">
+    <div class="marca">
+      <img src="icons/orca-192.png" alt="" width="34" height="34">
+      <span class="marca-texto">
+        <b>ORCA</b>
+        <span>risco geol&oacute;gico &times; chuva</span>
+      </span>
+    </div>
+
+    <div class="controles">
+      <div class="campo campo-uf">
+        <label for="ufSelect">Estado</label>
+        <select id="ufSelect"></select>
+      </div>
+
+      <div class="campo campo-municipio">
+        <label for="buscaMunicipio">Munic&iacute;pio</label>
+        <div class="busca">
+          <input type="text" id="buscaMunicipio" autocomplete="off" placeholder="Buscar em todo o Brasil">
+          <ul class="sugestoes" id="buscaMunicipioSugestoes" role="listbox" hidden></ul>
+        </div>
+      </div>
+
+      <div class="campo campo-criterio">
+        <label for="criterioSelect">Crit&eacute;rio</label>
+        <select id="criterioSelect"></select>
+      </div>
+
+      <div class="campo">
+        <label><svg class="icone"><use href="icons/sprite.svg#icon-clock"></use></svg>Janela</label>
+        <div class="toggle-janela" id="janelaToggle">
+          <button data-janela="24" type="button">24h</button>
+          <button data-janela="72" type="button" class="ativo">72h</button>
+        </div>
+      </div>
+
+      <button class="botao-tema" id="botaoTema" type="button" aria-label="Alternar tema claro e escuro">
+        <svg class="icone icone-sol"><use href="icons/sprite.svg#icon-sun"></use></svg>
+        <svg class="icone icone-lua"><use href="icons/sprite.svg#icon-moon"></use></svg>
+      </button>
+    </div>
+
+    <nav class="abas" id="abas" aria-label="Vis&otilde;es">
+      <button type="button" data-vista="vistaMapa" class="ativo" aria-current="page">
+        <svg class="icone"><use href="icons/sprite.svg#icon-map-pin"></use></svg>Mapa</button>
+      <button type="button" data-vista="vistaAreas">
+        <svg class="icone"><use href="icons/sprite.svg#icon-upload"></use></svg>Minhas &aacute;reas</button>
+      <button type="button" data-vista="vistaTutorial">
+        <svg class="icone"><use href="icons/sprite.svg#icon-info"></use></svg>Tutorial</button>
+    </nav>
+  </div>
+</header>
+
+<!-- Celular (< 768 px): barra fina no topo e abas embaixo. Fora do celular o CSS
+     esconde tudo isto e o cabeçalho acima volta a mandar. Ver movel.js. -->
+<header class="barra-movel" id="barraMovel">
+  <button type="button" class="barra-botao" id="barraVoltar" aria-label="Voltar ao estado" hidden>
+    <svg class="icone"><use href="icons/sprite.svg#icon-corner-up-left"></use></svg></button>
+  <b class="barra-marca" id="barraMarca">ORCA</b>
+  <div class="barra-busca" id="barraBusca"></div>
+  <button type="button" class="barra-botao" id="barraAjustes" aria-label="Ajustes" aria-controls="gaveta" aria-expanded="false">
+    <svg class="icone"><use href="icons/sprite.svg#icon-sliders"></use></svg></button>
+</header>
+
+<main id="vistas">
+
+<div class="vista-movel" id="vistaPerto" hidden>
+  <div class="perto-topo">
+    <h2>Perto de mim</h2>
+    <button type="button" class="barra-botao" id="pertoLocalizar" aria-label="Consultar de novo pela minha localiza&ccedil;&atilde;o">
+      <svg class="icone"><use href="icons/sprite.svg#icon-crosshair"></use></svg></button>
+  </div>
+  <p class="perto-aviso" id="pertoAviso" hidden></p>
+  <section class="perto-veredito" id="pertoVeredito" aria-live="polite"></section>
+  <section class="perto-lista" id="pertoListaBloco" hidden>
+    <h3 class="perto-secao"><span>Setores oficiais perto</span><span id="pertoContagem"></span></h3>
+    <ul class="perto-itens" id="pertoLista"></ul>
+    <p class="perto-vazio" id="pertoVazio" hidden></p>
+  </section>
+</div>
+
+<div class="vista-movel" id="vistaMais" hidden>
+  <nav class="lista-mais" aria-label="Mais op&ccedil;&otilde;es">
+    <button type="button" data-mais="vistaAreas">
+      <svg class="icone"><use href="icons/sprite.svg#icon-upload"></use></svg>Minhas &aacute;reas</button>
+    <button type="button" data-mais="vistaTutorial">
+      <svg class="icone"><use href="icons/sprite.svg#icon-info"></use></svg>Tutorial</button>
+    <button type="button" data-mais="vistaTutorial" data-ancora="creditos">
+      <svg class="icone"><use href="icons/sprite.svg#icon-info"></use></svg>Cr&eacute;ditos e licen&ccedil;as</button>
+    <button type="button" data-mais="tema">
+      <svg class="icone"><use href="icons/sprite.svg#icon-moon"></use></svg>Alternar tema claro/escuro</button>
+    <a href="https://github.com/hcristosm/ORCA#readme">
+      <svg class="icone"><use href="icons/sprite.svg#icon-external-link"></use></svg>Sobre o projeto</a>
+  </nav>
+</div>
+
+<div class="shell" id="vistaMapa">
+
+  <!-- painel lateral: recorte, contadores, r&eacute;gua, setores em aten&ccedil;&atilde;o, avisos e munic&iacute;pios.
+       Uma coluna s&oacute;, para o mapa ficar com o resto da tela. -->
+  <aside class="coluna coluna-contexto">
+    <nav class="navegacao" aria-label="Navega&ccedil;&atilde;o">
+      <button type="button" class="botao-voltar" id="botaoVoltar" hidden>
+        <svg class="icone"><use href="icons/sprite.svg#icon-corner-up-left"></use></svg>Voltar ao estado</button>
+      <ol class="trilha" id="trilha"></ol>
+    </nav>
+
+    <section class="bloco bloco-contadores">
+      <div class="bloco-cabecalho">
+        <h2 id="tituloRecorte">Estado inteiro</h2>
+        <span class="contagem" id="contagemRecorte"></span>
+      </div>
+      <div class="contadores" id="cards"></div>
+      <p class="nota-sobreposicao" id="notaSobreposicao" hidden></p>
+      <p class="nota-filtro">Clique num n&uacute;mero para esconder essa classe do mapa.</p>
+    </section>
+
+    <!-- A r&eacute;gua: onde o estado est&aacute;, em rela&ccedil;&atilde;o &agrave; linha que voc&ecirc; desenhou. -->
+    <section class="bloco bloco-regua">
+      <div class="regua">
+        <div class="regua-cabecalho">
+          <h1 class="regua-titulo" id="reguaTitulo">Chuva acumulada por setor de risco</h1>
+          <p class="regua-leitura" id="reguaLeitura"></p>
+        </div>
+
+        <div class="escala" id="escala">
+          <div class="escala-faixa" id="escalaFaixa" hidden></div>
+          <div class="escala-marcas" id="escalaMarcas"></div>
+          <div class="escala-trilho"></div>
+          <div id="escalaTicks"></div>
+          <div class="escala-limiar" id="escalaLimiar"></div>
+          <span class="escala-limiar-valor" id="escalaLimiarValor"></span>
+          <input type="range" id="limiarSlider" min="0" max="300" step="5" value="100"
+                 aria-label="Limiar de aten&ccedil;&atilde;o, em mil&iacute;metros">
+        </div>
+      </div>
+    </section>
+
+      <section class="bloco">
+      <div class="bloco-cabecalho">
+        <h2 id="tituloTabela">Setores em aten&ccedil;&atilde;o</h2>
+        <div class="bloco-cabecalho-acoes">
+          <span class="contagem" id="contagemAtencao"></span>
+          <button class="botao-exportar" type="button" id="botaoExportarTabelaCSV" title="Exportar tabela como CSV">
+            <svg class="icone"><use href="icons/sprite.svg#icon-download"></use></svg>CSV</button>
+          <button class="botao-exportar" type="button" id="botaoExportarTabelaPDF" title="Exportar tabela como PDF">
+            <svg class="icone"><use href="icons/sprite.svg#icon-printer"></use></svg>PDF</button>
+        </div>
+      </div>
+      <div class="tabela-scroll">
+        <table>
+          <thead>
+            <tr><th>Munic&iacute;pio</th><th>Grau</th><th>Chuva</th><th></th></tr>
+          </thead>
+          <tbody id="tabelaCorpo"></tbody>
+        </table>
+      </div>
+      <div class="vazio" id="tabelaVazia">
+        <strong>Nenhum setor passou de <span id="vazioLimiar">100</span>mm.</strong>
+        Arraste a r&eacute;gua ao lado para baixar o limiar e ver o que est&aacute; mais perto dele.
+      </div>
+    </section>
+
+    <section class="bloco" id="blocoAlertaPrevisto" hidden>
+      <div class="bloco-cabecalho">
+        <h2><svg class="icone"><use href="icons/sprite.svg#icon-triangle-alert"></use></svg>Alerta previsto</h2>
+        <span class="contagem viva" id="contagemPrevisto"></span>
+      </div>
+      <div class="tabela-scroll">
+        <table>
+          <thead>
+            <tr><th>Munic&iacute;pio</th><th>Grau</th><th>Cruza o limiar</th></tr>
+          </thead>
+          <tbody id="tabelaPrevistoCorpo"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="bloco" id="blocoAvisosInmet">
+      <div class="bloco-cabecalho">
+        <h2><svg class="icone"><use href="icons/sprite.svg#icon-triangle-alert"></use></svg>Avisos do INMET</h2>
+        <span class="contagem" id="contagemAvisos"></span>
+      </div>
+      <div class="filtros-avisos">
+        <div class="campo">
+          <label for="escopoAvisos">Abrang&ecirc;ncia</label>
+          <select id="escopoAvisos"></select>
+        </div>
+        <div class="campo">
+          <label for="diaAvisos">Dia</label>
+          <select id="diaAvisos"></select>
+        </div>
+      </div>
+      <ul class="lista-avisos" id="listaAvisos"></ul>
+      <div class="vazio" id="avisosVazio">Carregando avisos do INMET&hellip;</div>
+    </section>
+
+    <section class="bloco">
+      <div class="bloco-cabecalho">
+        <h2 id="tituloSerie">Munic&iacute;pios com mais chuva</h2>
+        <span class="contagem" id="estacaoRotulo"></span>
+      </div>
+      <div class="grafico-caixa" id="graficoCaixa" hidden>
+        <canvas id="grafico"></canvas>
+      </div>
+      <ul class="lista-municipios" id="listaMunicipios"></ul>
+      <div class="vazio" id="graficoVazio" hidden></div>
+    </section>
+
+    <div class="selo" id="selo" aria-live="polite">Carregando dados&hellip;</div>
+    <div class="agora" id="agora" hidden></div>
+
+    <footer>
+      <span>Dados p&uacute;blicos da CPRM/SGB e de prefeituras, IBGE, Open-Meteo, INMET, RainViewer e NOAA.
+        Site est&aacute;tico, atualizado diariamente. C&oacute;digo sob AGPL-3.0-or-later.</span>
+      <span>
+        <a href="#creditos" data-ancora="creditos">Cr&eacute;ditos e licen&ccedil;as</a> &middot;
+        <a href="https://github.com/hcristosm/ORCA#readme">Sobre o projeto</a> &middot;
+        <a href="https://github.com/hcristosm/ORCA">GitHub <svg class="icone"><use href="icons/sprite.svg#icon-external-link"></use></svg></a>
+      </span>
+    </footer>
+  </aside>
+
+  <div class="coluna coluna-mapa">
+    <div id="mapa"></div>
+    <div class="cartao-setor" id="cartaoSetor" role="dialog" aria-label="Setor selecionado" hidden></div>
+  </div>
+
+</div>
+
+<div class="vista-areas" id="vistaAreas" hidden>
+  <section class="areas" id="areasCustomizadas">
+    <div class="areas-cabecalho">
+      <h2>Minhas &aacute;reas</h2>
+      <span class="rotulo-inst">roda no seu navegador</span>
+    </div>
+    <p class="areas-intro">
+      O mapeamento oficial de setores n&atilde;o cobre tudo. Carregue uma &aacute;rea sua (GeoJSON, KML ou shapefile
+      em .zip) para ver a chuva acumulada e o alerta previsto nela. O arquivo &eacute; lido pelo seu
+      navegador e a chuva vem direto da Open-Meteo: nada passa por um servidor do ORCA nem fica
+      salvo, e tudo some quando voc&ecirc; recarregar. At&eacute; 5 &aacute;reas, 10MB por arquivo.
+    </p>
+
+    <div class="upload-linha">
+      <label for="uploadArquivo" class="botao-upload">
+        <svg class="icone"><use href="icons/sprite.svg#icon-upload"></use></svg>
+        Carregar arquivo
+      </label>
+      <input type="file" id="uploadArquivo" accept=".geojson,.json,.kml,.zip" hidden>
+      <div class="campo campo-classificacao">
+        <label for="classificacaoSelect">Classifica&ccedil;&atilde;o (opcional, sua)</label>
+        <select id="classificacaoSelect">
+          <option value="">N&atilde;o informada</option>
+          <option value="alto">Alto</option>
+          <option value="muito alto">Muito alto</option>
+        </select>
+      </div>
+    </div>
+
+    <p class="upload-erro" id="uploadErro" hidden></p>
+
+    <div id="mapaAreas" hidden></div>
+
+    <div class="cards-areas" id="cardsAreas"></div>
+  </section>
+</div>
+
+<!-- Texto estático: não depende de data/, então funciona igual no gh-pages e
+     num clone local sem ter rodado o pipeline. -->
+<div class="vista-areas" id="vistaTutorial" hidden>
+  <article class="areas tutorial">
+    <div class="areas-cabecalho">
+      <h2>Como ler a r&eacute;gua e escolher o limiar</h2>
+      <span class="rotulo-inst">n&atilde;o &eacute; alerta oficial</span>
+    </div>
+    <p class="areas-intro">
+      O ORCA cruza duas informa&ccedil;&otilde;es: os setores de risco geol&oacute;gico mapeados pelo Servi&ccedil;o
+      Geol&oacute;gico do Brasil (CPRM/SGB) e por defesas civis municipais, e a chuva dos &uacute;ltimos
+      dias. Ele responde uma pergunta:
+      <em>em quais setores j&aacute; choveu mais do que um valor que eu considero perigoso?</em> Esse
+      valor &eacute; o limiar. Voc&ecirc; escolhe o limiar na r&eacute;gua. A legenda do mapa mostra de qual
+      levantamento vem cada setor, e os <a href="#creditos" data-ancora="creditos">cr&eacute;ditos</a>
+      listam a licen&ccedil;a de cada fonte.
+    </p>
+
+    <h3>1. O que a r&eacute;gua mostra</h3>
+    <ul>
+      <li><b>Cada setor tem um n&uacute;mero:</b> a chuva acumulada nas &uacute;ltimas 24h ou 72h. O bot&atilde;o
+        <b>Janela</b>, no topo, escolhe a janela. A chuva vem da Open-Meteo. O ORCA consulta um ponto
+        compartilhado pelos setores vizinhos e atualiza o dado uma vez por dia.</li>
+      <li><b>As barrinhas</b> s&atilde;o um histograma. Cada barra junta os setores com chuva parecida, e a
+        altura diz quantos s&atilde;o. A altura cresce pela raiz quadrada, para um pico de centenas de
+        setores n&atilde;o esconder os poucos que choveram muito. A faixa sombreada vai de zero at&eacute; a
+        maior chuva do recorte.</li>
+      <li><b>A linha vertical &eacute; o limiar.</b> Arraste-a de 0 a 300mm, em passos de 5mm. Todo setor
+        &agrave; direita dela fica <b>em aten&ccedil;&atilde;o</b>: ele ganha cor cheia no mapa e entra na tabela
+        &ldquo;Setores em aten&ccedil;&atilde;o&rdquo; e nos contadores. O padr&atilde;o &eacute; 100mm em 72h.</li>
+      <li><b>No mapa, a trama e a cor dizem coisas diferentes.</b> A trama (hachura) &eacute; o grau de
+        risco do setor, de muito alto a baixo, e n&atilde;o muda com a chuva. Fonte que n&atilde;o classifica
+        o setor aparece como <em>sem grau informado</em>, que n&atilde;o quer dizer risco menor: quer dizer
+        que aquele levantamento n&atilde;o publica grau. A cor cheia aparece s&oacute; quando
+        o setor passa do limiar.</li>
+      <li><b>Alerta previsto</b> lista os setores abaixo do limiar que devem cruz&aacute;-lo nas pr&oacute;ximas
+        72h, se a previs&atilde;o da Open-Meteo se confirmar. O c&aacute;lculo projeta o acumulado de 72h de 3 em
+        3 horas. Ele usa sempre a janela de 72h, mesmo com a de 24h selecionada. No mapa, o pin fica
+        tracejado.</li>
+    </ul>
+
+    <h3>2. Qual limiar usar</h3>
+    <p>
+      N&atilde;o existe um n&uacute;mero &uacute;nico. Cada &oacute;rg&atilde;o calibra o seu limiar com os pluvi&ocirc;metros e o
+      hist&oacute;rico de escorregamentos da pr&oacute;pria regi&atilde;o. A tabela re&uacute;ne crit&eacute;rios p&uacute;blicos e diz se a
+      r&eacute;gua reproduz cada um. A r&eacute;gua conhece s&oacute; os acumulados de 24h e 72h. O seletor
+      <b>Crit&eacute;rio</b>, no topo da p&aacute;gina, aplica os que cabem.
+    </p>
+    <div class="tutorial-tabela">
+      <table>
+        <thead>
+          <tr><th>Quem</th><th>Crit&eacute;rio</th><th>Na r&eacute;gua do ORCA</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Defesa Civil de Santos</b><br>PPDC municipal, desde dez/2017 <sup>[1]</sup></td>
+            <td>Santos entra em estado de <b>aten&ccedil;&atilde;o</b> quando o acumulado de 72h passa de <b>80mm</b>.
+              O valor anterior era 100mm. Os n&iacute;veis de alerta e de alerta m&aacute;ximo exigem tamb&eacute;m
+              previs&atilde;o de piora, ou escorregamentos j&aacute; em curso.</td>
+            <td><button type="button" class="botao-exportar" data-janela="72" data-limiar="80" data-rotulo="Santos">Usar 80mm/72h</button></td>
+          </tr>
+          <tr>
+            <td><b>Concession&aacute;ria Tamoios</b><br>Serra Antiga, SP-099 <sup>[2]</sup></td>
+            <td>A concession&aacute;ria interdita a pista por preven&ccedil;&atilde;o quando os pluvi&ocirc;metros da rodovia somam
+              <b>100mm em at&eacute; 72h</b>, pelo risco de queda de barreiras. A Artesp e as defesas civis
+              acompanham o protocolo.</td>
+            <td><button type="button" class="botao-exportar" data-janela="72" data-limiar="100" data-rotulo="Tamoios">Usar 100mm/72h</button><br>&Eacute; o padr&atilde;o do ORCA.</td>
+          </tr>
+          <tr>
+            <td><b>PPDC do Estado de S&atilde;o Paulo</b><br>Plano Preventivo de Defesa Civil <sup>[3]</sup></td>
+            <td>O plano usa acumulados cr&iacute;ticos de 72h por regi&atilde;o: Litoral Norte <b>120mm</b>; Baixada
+              Santista, ABCD e Vale do Para&iacute;ba <b>100mm</b>; Serra da Mantiqueira, Campinas e Sorocaba
+              <b>80mm</b>. O pr&oacute;prio estudo sugere baixar a faixa para 60&ndash;100mm. O PPDC usa tamb&eacute;m
+              o Coeficiente de Ciclo M&oacute;vel, que o ORCA n&atilde;o calcula.</td>
+            <td><button type="button" class="botao-exportar" data-janela="72" data-limiar="120" data-rotulo="PPDC-SP">Usar 120mm/72h</button>
+              <button type="button" class="botao-exportar" data-janela="72" data-limiar="100" data-rotulo="Tamoios">Usar 100mm/72h</button>
+              <button type="button" class="botao-exportar" data-janela="72" data-limiar="80" data-rotulo="Santos">Usar 80mm/72h</button></td>
+          </tr>
+          <tr>
+            <td><b>Defesa Civil do Rio de Janeiro</b><br>sirenes nas comunidades, crit&eacute;rios de 2019 <sup>[4]</sup></td>
+            <td>A sirene toca com qualquer um destes: <b>40mm em 1h</b>; <b>125mm em 24h</b> com chuva ainda
+              em curso (&ge; 6mm/h); ou <b>200mm em 96h</b>, com &ge; 40mm nas &uacute;ltimas 24h e chuva ainda
+              em curso. A GEO-Rio publica tamb&eacute;m, pelo Alerta Rio, a probabilidade de escorregamento
+              por zona da cidade, em quatro n&iacute;veis.</td>
+            <td><button type="button" class="botao-exportar" data-janela="24" data-limiar="125" data-rotulo="Rio">Usar 125mm/24h</button><br>S&oacute; em parte: o ORCA n&atilde;o mede chuva de 1h nem acumulado de 96h.</td>
+          </tr>
+          <tr>
+            <td><b>Defesa Civil de Petr&oacute;polis</b><br>plano de conting&ecirc;ncia <sup>[5]</sup></td>
+            <td>As sirenes tocam com <b>45mm em 1h</b> e previs&atilde;o de chuva moderada a muito forte.</td>
+            <td>N&atilde;o d&aacute;: &eacute; crit&eacute;rio de intensidade em 1h.</td>
+          </tr>
+          <tr>
+            <td><b>Defesa Civil de Belo Horizonte</b> <sup>[6]</sup></td>
+            <td>A cidade declara alerta de risco geol&oacute;gico <b>forte</b> com mais de <b>70mm em 72h</b>, pelo
+              solo encharcado. A fonte &eacute; jornal&iacute;stica, n&atilde;o a norma.</td>
+            <td><button type="button" class="botao-exportar" data-janela="72" data-limiar="70" data-rotulo="BH">Usar 70mm/72h</button></td>
+          </tr>
+          <tr>
+            <td><b>Cubat&atilde;o / Serra do Mar</b><br>Tatizana et al., 1987 <sup>[7]</sup></td>
+            <td>A curva combina o acumulado de 84h com a intensidade hor&aacute;ria. Ela foi a base do PPDC de
+              Cubat&atilde;o.</td>
+            <td>N&atilde;o d&aacute;: pede intensidade hor&aacute;ria.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota-tutorial">
+      Os crit&eacute;rios mudam: Santos baixou de 100 para 80mm em 2017. Confirme a vers&atilde;o em vigor com o
+      &oacute;rg&atilde;o respons&aacute;vel antes de usar um crit&eacute;rio para decidir algo.
+    </p>
+
+    <h3>3. Por que acumulado, e por que 72h</h3>
+    <ul>
+      <li><b>O solo guarda a chuva.</b> Guidicini &amp; Iwasa (1977) estudaram a Serra do Mar e mostraram
+        o seguinte: o mesmo epis&oacute;dio de chuva derruba ou n&atilde;o uma encosta, conforme o quanto j&aacute;
+        choveu antes. O solo encharcado precisa de menos chuva para romper <sup>[8]</sup>. Por isso os
+        sistemas brasileiros olham acumulados de 24, 48 ou 72h, e n&atilde;o s&oacute; a chuva do dia
+        <sup>[9]</sup>.</li>
+      <li><b>A intensidade &eacute; o gatilho.</b> Tatizana et al. (1987), em Cubat&atilde;o, e estudos
+        posteriores do Cemaden apontam o mesmo: o escorregamento raso dispara num pico de chuva forte
+        sobre solo j&aacute; &uacute;mido. Em Jaragu&aacute; do Sul (SC), 80% dos eventos longos com deslizamento tiveram
+        pico de ao menos ~20mm em 1h <sup>[9]</sup>. O acumulado diz que o terreno est&aacute; pronto. A
+        intensidade diz quando ele cede.</li>
+      <li><b>O limiar &eacute; um piso estat&iacute;stico, n&atilde;o uma linha de corte.</b> Na literatura internacional
+        (Caine, 1980; Guzzetti et al., 2008), o limiar &eacute; a chuva m&iacute;nima acima da qual os
+        escorregamentos passam a acontecer numa regi&atilde;o <sup>[10], [11]</sup>. Abaixo dele ainda h&aacute;
+        ruptura, sobretudo em talude de corte e em aterro. Acima dele, muitas encostas ficam de p&eacute;.</li>
+    </ul>
+
+    <h3>4. Os limites do ORCA</h3>
+    <ul>
+      <li><b>A chuva &eacute; modelada, n&atilde;o medida.</b> Os crit&eacute;rios acima foram calibrados com
+        pluvi&ocirc;metro. A Open-Meteo estima a chuva por coordenada e tende a suavizar o temporal
+        localizado: um setor com 70mm na tela pode ter recebido bem mais.</li>
+      <li><b>A r&eacute;gua tem s&oacute; 24h e 72h.</b> N&atilde;o h&aacute; chuva hor&aacute;ria nem acumulado de 96h, ent&atilde;o os
+        crit&eacute;rios de intensidade ficam de fora.</li>
+      <li><b>A chuva n&atilde;o &eacute; o n&iacute;vel de alerta.</b> Os n&iacute;veis oficiais combinam a chuva com vistoria
+        de campo, previs&atilde;o e ocorr&ecirc;ncias registradas. Passar do limiar no ORCA &eacute; motivo para olhar
+        com aten&ccedil;&atilde;o, n&atilde;o um alerta. Em emerg&ecirc;ncia, ligue <b>199</b> (Defesa Civil) e acompanhe o
+        Cemaden e a Defesa Civil do seu munic&iacute;pio.</li>
+    </ul>
+
+    <h3>Refer&ecirc;ncias</h3>
+    <ol class="referencias">
+      <li>Prefeitura de Santos. <a href="https://www.santos.sp.gov.br/?q=noticia/plano-de-defesa-civil-entra-em-vigor-com-novidades">Plano de Defesa Civil entra em vigor com novidades</a>, 12 dez. 2017.</li>
+      <li>Concession&aacute;ria Tamoios. <a href="https://concessionariatamoios.vwi.com.br/noticias/show/1132/risco-de-interdicao-da-serra-da-rodovia-dos-tamoios">Risco de interdi&ccedil;&atilde;o da serra da Rodovia dos Tamoios</a>, 2021.</li>
+      <li>Santoro, J.; Mendes, R. M.; Pressinotti, M. M. N.; Manoel, G. R. Correla&ccedil;&atilde;o entre chuvas e deslizamentos ocorridos durante a opera&ccedil;&atilde;o do Plano Preventivo de Defesa Civil em S&atilde;o Paulo, SP. 7&ordm; Simp&oacute;sio Brasileiro de Cartografia Geot&eacute;cnica e Geoambiental, ABGE, Maring&aacute;, 2010.</li>
+      <li>Barcellos, L. M. F.; Viana, V. J. <a href="https://files.abrhidro.org.br/Eventos/Trabalhos/133/II-END0067-1-20201213-173128.pdf">Est&aacute;gios e protocolo de alerta e alarme da cidade do Rio de Janeiro</a>. ABRHidro, 2020 (a partir da Subsecretaria de Prote&ccedil;&atilde;o e Defesa Civil, 2019).</li>
+      <li>Ag&ecirc;ncia Brasil. <a href="https://agenciabrasil.ebc.com.br/geral/noticia/2022-03/petropolis-aciona-sirenes-e-alertar-populacao-sobre-efeitos-da-chuva">Petr&oacute;polis aciona sirenes e alerta popula&ccedil;&atilde;o sobre efeitos da chuva</a>, mar. 2022.</li>
+      <li>Estado de Minas. <a href="https://www.em.com.br/gerais/2024/11/6989820-belo-horizonte-sob-risco-geologico-ja-choveu-64-do-previsto.html">Belo Horizonte sob risco geol&oacute;gico</a>, 16 nov. 2024.</li>
+      <li>Tatizana, C.; Ogura, A. T.; Cerri, L. E. S.; Rocha, M. C. M. An&aacute;lise de correla&ccedil;&atilde;o entre chuvas e escorregamentos: Serra do Mar, munic&iacute;pio de Cubat&atilde;o. 5&ordm; Congresso Brasileiro de Geologia de Engenharia, ABGE, 1987, v. 2, p. 225&ndash;236.</li>
+      <li>Guidicini, G.; Iwasa, O. Y. <a href="https://doi.org/10.1007/BF02591434">Tentative correlation between rainfall and landslides in a humid tropical environment</a>. Bulletin of the IAEG, 16, p. 13&ndash;20, 1977.</li>
+      <li>Stabile, R. A. et al. <a href="https://doi.org/10.14295/derb.v43.772">Potencialidades dos limiares de chuva intensidade-dura&ccedil;&atilde;o na previs&atilde;o de deslizamentos em Jaragu&aacute; do Sul (SC)</a>. Derbyana, 43, e772, 2022.</li>
+      <li>Caine, N. <a href="https://doi.org/10.2307/520449">The rainfall intensity-duration control of shallow landslides and debris flows</a>. Geografiska Annaler A, 62(1/2), p. 23&ndash;27, 1980.</li>
+      <li>Guzzetti, F.; Peruccacci, S.; Rossi, M.; Stark, C. P. The rainfall intensity-duration control of shallow landslides and debris flows: an update. Landslides, 5, p. 3&ndash;17, 2008.</li>
+    </ol>
+
+    <h3 id="creditos">Cr&eacute;ditos, licen&ccedil;as e c&oacute;digo-fonte</h3>
+    <p>
+      O ORCA n&atilde;o produz dado: ele cruza o que outros publicam. Cada fonte tem licen&ccedil;a pr&oacute;pria, e
+      algumas delas obrigam quem redistribui. Se voc&ecirc; for reusar algo daqui, confira a licen&ccedil;a da
+      fonte, n&atilde;o a deste site.
+    </p>
+
+    <h4>Setores de risco nesta UF</h4>
+    <div class="creditos-fontes" id="creditosFontes">
+      <p>Carregando as fontes desta UF&hellip;</p>
+    </div>
+    <p class="nota-tutorial">
+      Nenhuma dessas fontes cobre o Brasil inteiro, e aus&ecirc;ncia de setor mapeado n&atilde;o &eacute;
+      aus&ecirc;ncia de risco. Procure a Defesa Civil do munic&iacute;pio. Em emerg&ecirc;ncia, ligue 199.
+    </p>
+
+    <h4>Outras fontes do painel</h4>
+    <ul class="creditos-lista">
+      <li><b>IBGE</b> &middot; malha municipal, nomes e c&oacute;digos de munic&iacute;pio, e a lista dos 5.570
+        munic&iacute;pios que a busca usa. &Eacute; o IBGE que desenha cada munic&iacute;pio do mapa por
+        munic&iacute;pio e que d&aacute; o ponto central das cidades sem setor mapeado.
+        <a href="https://servicodados.ibge.gov.br/api/docs" rel="noopener">API de servi&ccedil;o de dados</a>.</li>
+      <li><b>Open-Meteo</b> &middot; chuva observada e prevista, por coordenada. &Uacute;nica fonte de chuva
+        do painel. <a href="https://open-meteo.com/en/license" rel="noopener">CC-BY 4.0</a>, com dado de
+        modelos meteorol&oacute;gicos nacionais.</li>
+      <li><b>INMET</b> &middot; avisos meteorol&oacute;gicos oficiais, lidos ao vivo da API do
+        alerta-as.inmet.gov.br. O aviso mostrado aqui &eacute; o do INMET, sem reinterpreta&ccedil;&atilde;o.</li>
+      <li><b>RainViewer</b> &middot; mosaico de radar de chuva em andamento, camada opcional.</li>
+      <li><b>NOAA / GOES-19 GLM</b>, via SSEC RealEarth (Univ. de Wisconsin) &middot; densidade de raios,
+        camada opcional.</li>
+      <li><b>OpenStreetMap</b> &middot; mapa de base.
+        <a href="https://www.openstreetmap.org/copyright" rel="noopener">&copy; colaboradores do
+        OpenStreetMap</a>, sob ODbL.</li>
+    </ul>
+
+    <h4>O ORCA</h4>
+    <p>
+      O c&oacute;digo deste painel e do pipeline que o alimenta est&aacute; sob
+      <a href="https://www.gnu.org/licenses/agpl-3.0.html" rel="noopener">AGPL-3.0-or-later</a>. A AGPL
+      exige que quem serve esta aplica&ccedil;&atilde;o pela rede ofere&ccedil;a o c&oacute;digo-fonte a quem a usa, e a
+      oferta &eacute; esta:
+      <a href="https://github.com/hcristosm/ORCA" rel="noopener">github.com/hcristosm/ORCA</a>. O
+      reposit&oacute;rio tem a &aacute;rvore completa, o hist&oacute;rico e os workflows que publicam este site.
+    </p>
+    <p class="nota-tutorial">
+      Este painel n&atilde;o &eacute; alerta oficial e n&atilde;o substitui a Defesa Civil.
+    </p>
+  </article>
+</div>
+
+</main>
+
+<div class="gaveta-veu" id="gavetaVeu" hidden></div>
+<div class="gaveta" id="gaveta" role="dialog" aria-modal="true" aria-labelledby="gavetaTitulo" hidden>
+  <div class="gaveta-alca" id="gavetaAlca"><span></span></div>
+  <div class="gaveta-cabecalho">
+    <h2 id="gavetaTitulo">Ajustes</h2>
+    <button type="button" class="barra-botao" id="gavetaFechar" aria-label="Fechar ajustes">
+      <svg class="icone"><use href="icons/sprite.svg#icon-x"></use></svg></button>
+  </div>
+  <div class="gaveta-corpo" id="gavetaCorpo"></div>
+</div>
+
+<nav class="abas-movel" id="abasMovel" aria-label="Se&ccedil;&otilde;es">
+  <button type="button" data-vista-movel="perto">
+    <svg class="icone"><use href="icons/sprite.svg#icon-crosshair"></use></svg>Perto</button>
+  <button type="button" data-vista-movel="mapa">
+    <svg class="icone"><use href="icons/sprite.svg#icon-map-pin"></use></svg>Mapa</button>
+  <button type="button" data-vista-movel="alertas">
+    <svg class="icone"><use href="icons/sprite.svg#icon-triangle-alert"></use></svg>Alertas</button>
+  <button type="button" data-vista-movel="mais">
+    <svg class="icone"><use href="icons/sprite.svg#icon-menu"></use></svg>Mais</button>
+</nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/shpjs@4.0.4/dist/shp.min.js"
+        integrity="sha384-All+uTLkqRBeyGd6OkVGJGbq2ChIKDWUrewcZ+uQDZzF11/b9sgw5p714836LTKO" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@tmcw/togeojson@5.8.1/dist/togeojson.umd.js"
+        integrity="sha384-4a+9x4ql6wch9epMfqnC3bSjASMJDDqpSuVblbNd6thkfnwdBucHgePPyl0exaFY" crossorigin="anonymous"></script>
+<script src="comum.js"></script>
+<script src="calculo.js"></script>
+<script src="relatorio.js"></script>
+<script src="areas-customizadas.js"></script>
+<script src="movel.js"></script>
+<script src="perto.js"></script>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "fonte": "openmeteo",
+  "referencia": "2026-12-12T01:00:00+00:00",
+  "total_setores": 218,
+  "total_municipios": 18,
+  "horizonte_previsao_horas": 72,
+  "gerado_em": "2026-12-12T01:57:57.319968+00:00",
+  "setores": {
+    "coletado_em": "2026-12-11T01:27:33+00:00",
+    "mais_recente": "2026-05-22",
+    "contrato": "v1",
+    "fontes": [
+      {
+        "id": "br-sgb-setorizacao",
+        "nome": "Setorização de Risco Geológico (CPRM/SGB)",
+        "orgao": "Serviço Geológico do Brasil (SGB/CPRM)",
+        "licenca": "não declarada no serviço",
+        "setores": 164
+      },
+      {
+        "id": "br-ibge-bater-2010",
+        "nome": "Base Territorial Estatística de Áreas de Risco (BATER), IBGE e Cemaden",
+        "orgao": "IBGE, com as áreas de risco dos municípios monitorados pelo Cemaden",
+        "licenca": "não declarada",
+        "setores": 54
+      }
+    ]
+  },
+  "chuva": {
+    "fonte": "openmeteo",
+    "ate": "2026-12-12T01:00:00+00:00",
+    "consultado_em": "2026-12-12T01:57:57.319968+00:00"
+  },
+  "municipios": [
+    "ASSIS BRASIL",
+    "BRASILÉIA",
+    "CRUZEIRO DO SUL",
+    "EPITACIOLÂNDIA",
+    "FEIJÓ",
+    "JORDÃO",
+    "MANOEL URBANO",
+    "MARECHAL THAUMATURGO",
+    "PLÁCIDO DE CASTRO",
+    "PORTO ACRE",
+    "PORTO WALTER",
+    "RIO BRANCO",
+    "RODRIGUES ALVES",
+    "SANTA ROSA DO PURUS",
+    "SENA MADUREIRA",
+    "SENADOR GUIOMARD",
+    "TARAUACÁ",
+    "XAPURI"
+  ]
+}
