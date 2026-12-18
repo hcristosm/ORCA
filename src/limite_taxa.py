@@ -12,7 +12,7 @@ Três tetos, todos opcionais, que resolvem problemas diferentes:
    basta, porque uma requisição pode ficar dezenas de segundos aberta.
 
 Quem chama `adquirir()` DEVE chamar `liberar()` quando a tentativa terminar,
-com sucesso ou falha. O `Cliente` de `src/http.py` já faz isso.
+com sucesso ou falha (num `finally`), como faz o `Cliente` de `src/http.py`.
 """
 
 from __future__ import annotations

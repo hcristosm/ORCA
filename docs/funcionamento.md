@@ -291,7 +291,7 @@ data/                     GeoPackages locais (ignorados pelo git)
 | `src/export/nacional.py` | Orquestra as 27 UFs com uma grade compartilhada |
 | `src/export/indice_setores.py` | Índice nacional leve dos setores |
 
-Vêm do [KRILL](https://github.com/hcristosm/KRILL) (commit `681689d`), sem
+Vêm do [KRILL](https://github.com/hcristosm/KRILL) (commit `678e0f6`), sem
 mudança: `.github/actions/*`, `.github/dependabot.yml`, `ci.yml`, `release.yml`,
 `scripts/notas_release.py`, `src/limite_taxa.py`, `tests/test_versao.py`,
 `tests/test_notas_release.py` e `tests/test_limite_taxa.py`. A guarda

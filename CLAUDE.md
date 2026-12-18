@@ -38,7 +38,7 @@ docs/dashboard/data/*.{geojson,json} ─→ gh-pages
   `exportar-dashboard`.
 - `scripts/`: `conferir_publicacao.py` (a guarda), `mesclar_publicado.py`
   (preserva UFs não regeneradas), geradores avulsos.
-- Vêm do [KRILL](https://github.com/hcristosm/KRILL) (commit `681689d`), idênticos:
+- Vêm do [KRILL](https://github.com/hcristosm/KRILL) (commit `678e0f6`), idênticos:
   `.github/actions/*`, `dependabot.yml`, `ci.yml`, `release.yml`,
   `scripts/notas_release.py`, `src/limite_taxa.py` e os testes `test_versao.py`,
   `test_notas_release.py`, `test_limite_taxa.py`. `conferir_publicacao.py` é o
