@@ -15,7 +15,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts.conferir_publicacao import contar_json, main
+from scripts import conferir_publicacao as guarda
+from scripts.conferir_publicacao import contar_json, contar_manifesto, main
 
 
 @pytest.fixture
@@ -111,3 +112,74 @@ def test_recusa_grava_saida_antes_de_falhar(saida):
 def test_sem_github_output_nao_quebra(monkeypatch):
     monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
     assert main(["--atual", "27", "--anterior", "27"]) == 0
+
+
+# ---------------------------------------------------------------------------
+# Do KRILL (tests/test_conferir_publicacao.py, commit 681689d): os casos que
+# valem para o núcleo copiado. Os que passam `--atual-manifesto` pelo `main`
+# não entram, porque o `main` do ORCA conta listas JSON, não manifests.
+# ---------------------------------------------------------------------------
+
+
+def test_aceita_contagens_inteiras(saida):
+    assert main(["--atual", "5", "--anterior", "5"]) == 0
+    assert _publicar(saida) == "true"
+
+
+def _manifesto_krill(tmp_path: Path, por_chave: dict[str, int], total: int | None = None) -> Path:
+    caminho = tmp_path / "m.json"
+    caminho.write_text(json.dumps({
+        "total": sum(por_chave.values()) if total is None else total,
+        "chaves": {k: {"contagem": n} for k, n in por_chave.items()},
+    }))
+    return caminho
+
+
+def test_soma_por_chave_diferente_do_total_e_indeterminado(tmp_path):
+    assert contar_manifesto(_manifesto_krill(tmp_path, {"a": 10, "b": 10}, total=999)) is None
+
+
+def test_total_booleano_e_indeterminado(tmp_path):
+    caminho = tmp_path / "m.json"
+    caminho.write_text(json.dumps({"total": True, "chaves": {"a": {"contagem": 1}}}))
+    assert contar_manifesto(caminho) is None
+
+
+CASOS_DE_RECUSA = [
+    (None, 10, {}),
+    (10, None, {}),
+    (0, 0, {}),
+    (5, 10, {}),
+    (10, 10, {"chaves_atual": {"a"}, "chaves_anterior": {"a", "b"}}),
+    (10, 10, {"chaves_atual": {"a"}, "chaves_esperadas": 2}),
+    (0, 10, {"aceitar_queda": True}),
+]
+
+
+@pytest.mark.parametrize(("atual", "anterior", "kw"), CASOS_DE_RECUSA)
+def test_toda_recusa_sai_com_1(saida, atual, anterior, kw):
+    assert guarda.conferir(atual, anterior, **kw) == 1
+    assert _publicar(saida) == "false"
+
+
+@pytest.mark.parametrize(("atual", "anterior", "kw"), CASOS_DE_RECUSA)
+def test_recusa_grava_publicar_false_antes_de_sair(monkeypatch, atual, anterior, kw):
+    """A saída é gravada ANTES de `_recusar` devolver: registra a ordem dos eventos."""
+    eventos: list[str] = []
+    monkeypatch.setattr(guarda, "_gravar_saida", lambda p: eventos.append(f"saida={p}"))
+    codigo = guarda.conferir(atual, anterior, **kw)
+    eventos.append(f"retorno={codigo}")
+    assert eventos == ["saida=False", "retorno=1"]
+
+
+def test_main_propaga_o_codigo_ao_processo(tmp_path, saida):
+    """`sys.exit(main())`: o 1 da recusa tem de chegar ao shell."""
+    import subprocess  # nosec B404
+
+    script = Path(__file__).resolve().parents[1] / "scripts" / "conferir_publicacao.py"
+    r = subprocess.run(  # nosec B603
+        [sys.executable, str(script), "--atual", "0", "--anterior", "0"],
+        env={"GITHUB_OUTPUT": str(saida)}, capture_output=True, text=True, check=False,
+    )
+    assert r.returncode == 1
+    assert _publicar(saida) == "false"
