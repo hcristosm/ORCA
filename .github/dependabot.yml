@@ -1,7 +1,7 @@
+# Um PR por ecossistema, por mês. Um PR por dependência, por semana, enchia a
+# fila de revisão com bump de faixa mínima (ORCA e BELUGA).
 version: 2
 updates:
-  # Um PR por ecossistema, por mês. Semanal e sem agrupamento, o dependabot
-  # abria um PR por dependência e a fila virava ruído.
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
