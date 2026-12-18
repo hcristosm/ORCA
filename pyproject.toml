@@ -10,10 +10,10 @@ requires-python = ">=3.11"
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE"]
 dependencies = [
-    "geopandas>=1.2.0",
+    "geopandas>=1.2.1",
     "shapely>=2.2.0",
     "requests>=2.34.2",
-    "typer>=0.29.2",
+    "typer>=0.29.3",
 ]
 
 [project.scripts]
@@ -26,14 +26,14 @@ include = ["src*"]
 dev = [
     "pytest>=9.2.0",
     "responses>=0.26.3",
-    "ruff>=0.17.6",
+    "ruff>=0.17.7",
     "mypy>=2.4.1",
     "bandit>=1.9.4",
-    "pyyaml>=6.0.4",
+    "pyyaml>=6.0.5",
     "types-PyYAML",
     # Só para rodar tests/js/calculo.html num navegador (tests/test_js.py).
     # Usa o Chrome do sistema, então não baixa navegador nenhum.
-    "playwright>=1.65.2",
+    "playwright>=1.66.0",
 ]
 
 [tool.pytest.ini_options]
