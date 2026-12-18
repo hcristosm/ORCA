@@ -19,7 +19,7 @@ remover dependência a acrescentar capacidade.
 
 ```
 BELUGA v1 ─→ src/ingest/beluga.py ─→ data/beluga_<uf>.gpkg
-Open-Meteo ─→ src/ingest/openmeteo.py (+ rate_limiter.py)
+Open-Meteo ─→ src/ingest/openmeteo.py (+ src/limite_taxa.py)
                     │
 src/processing/  cruzamento.py (centroides, acumulado) · grade_espacial.py
                  (grade nacional adaptativa) · previsao.py (trajetória 72h)
@@ -38,6 +38,11 @@ docs/dashboard/data/*.{geojson,json} ─→ gh-pages
   `exportar-dashboard`.
 - `scripts/`: `conferir_publicacao.py` (a guarda), `mesclar_publicado.py`
   (preserva UFs não regeneradas), geradores avulsos.
+- Vêm do [KRILL](https://github.com/hcristosm/KRILL) (commit `681689d`), idênticos:
+  `.github/actions/*`, `dependabot.yml`, `ci.yml`, `release.yml`,
+  `scripts/notas_release.py`, `src/limite_taxa.py` e os testes `test_versao.py`,
+  `test_notas_release.py`, `test_limite_taxa.py`. `conferir_publicacao.py` é o
+  núcleo do KRILL mais `contar_json` e `main` do ORCA. Mude no KRILL e copie.
 - Front-end, JS puro sem build: `comum.js` (expõe `window.ORCA`) → `calculo.js`
   (lógica sem DOM, **única parte com teste**, em `tests/js/calculo.html`) →
   `relatorio.js`, `areas-customizadas.js`, `movel.js`, `perto.js` → `app.js`

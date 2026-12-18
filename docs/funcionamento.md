@@ -281,7 +281,7 @@ data/                     GeoPackages locais (ignorados pelo git)
 | `src/config.py` | **Toda** convenção de caminho e as constantes. Use `caminho_setores_beluga()` em vez de montar um caminho à mão |
 | `src/ingest/beluga.py` | Download e conferência da publicação v1 do BELUGA |
 | `src/ingest/openmeteo.py` | Chuva horária por coordenada, em lotes de 50 pontos |
-| `src/ingest/rate_limiter.py` | Ritmo das requisições, compartilhado |
+| `src/limite_taxa.py` | Ritmo das requisições, compartilhado |
 | `src/storage/` | Camada fina sobre GeoPackage. Não há banco de dados |
 | `src/storage/cache_openmeteo.py` | Cache SQLite da chuva já baixada |
 | `src/processing/cruzamento.py` | Centroides e chuva acumulada na janela |
@@ -290,6 +290,14 @@ data/                     GeoPackages locais (ignorados pelo git)
 | `src/export/dashboard_data.py` | Exporta uma UF |
 | `src/export/nacional.py` | Orquestra as 27 UFs com uma grade compartilhada |
 | `src/export/indice_setores.py` | Índice nacional leve dos setores |
+
+Vêm do [KRILL](https://github.com/hcristosm/KRILL) (commit `681689d`), sem
+mudança: `.github/actions/*`, `.github/dependabot.yml`, `ci.yml`, `release.yml`,
+`scripts/notas_release.py`, `src/limite_taxa.py`, `tests/test_versao.py`,
+`tests/test_notas_release.py` e `tests/test_limite_taxa.py`. A guarda
+`scripts/conferir_publicacao.py` é o núcleo do KRILL com `contar_json` e `main`
+do ORCA, que contam a lista `ufs_disponiveis.json`. O resto é do ORCA,
+inclusive a mescla (`scripts/mesclar_publicado.py`).
 
 O front-end é JavaScript puro, sem build. O `index.html` carrega o `comum.js`
 primeiro (ele expõe `window.ORCA`). Os cálculos sem DOM ficam em `calculo.js`;

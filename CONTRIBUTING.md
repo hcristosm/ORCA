@@ -125,9 +125,11 @@ dos dados, e comentário que explica o porquê, não o que o código já diz.
 
 ## Releases
 
-Bump da versão no `pyproject.toml`, entrada no `CHANGELOG.md` e tag `vX.Y.Z`.
-A tag dispara o `release.yml`: confira que os artefatos existem, não só que o
-run passou.
+Bump da versão no `pyproject.toml`, em `src/__init__.py` (`__version__`) e no
+`CITATION.cff` (`tests/test_versao.py` confere que as três batem), seção
+`## [X.Y.Z]` no `CHANGELOG.md` e tag `vX.Y.Z`. A tag dispara o `release.yml`,
+que usa essa seção do CHANGELOG como corpo da Release e falha sem ela: confira
+que os artefatos existem, não só que o run passou.
 
 ## Fontes de dados novas
 
