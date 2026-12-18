@@ -18,6 +18,7 @@ Versões até a 1.0.0 usam o formato anterior, com seções
 ### CHORE
 - docs: o `CLAUDE.md` volta a ser versionado, com o mapa do projeto e as regras de publicação para quem chega ao código por um agente. Só local, ele já tinha sumido do disco sem ninguém notar
 - ci: as actions `preparar-python` e `baixar-branch` e o `dependabot.yml` passam a ser cópia idêntica das do [KRILL](https://github.com/hcristosm/KRILL); só mudam comentários. O `ci.yml` já era idêntico
+- chore(versao): `src/__init__.py` ganha `__version__`, e `tests/test_versao.py` (do KRILL) confere que ele, o `pyproject.toml` e o `CITATION.cff` dizem a mesma versão. `pyyaml` e `types-PyYAML` entram no extra `dev`; o `pyyaml` já vinha instalado de carona, sem estar declarado
 
 ## [3.1.0] - 2026-12-11
 

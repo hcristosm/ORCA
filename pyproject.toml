@@ -29,6 +29,8 @@ dev = [
     "ruff>=0.17.6",
     "mypy>=2.4.1",
     "bandit>=1.9.4",
+    "pyyaml>=6.0.4",
+    "types-PyYAML",
     # Só para rodar tests/js/calculo.html num navegador (tests/test_js.py).
     # Usa o Chrome do sistema, então não baixa navegador nenhum.
     "playwright>=1.65.2",
