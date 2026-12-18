@@ -43,7 +43,7 @@ from typing import Any
 import pandas as pd
 import requests
 
-from src.ingest.rate_limiter import RateLimiter
+from src.limite_taxa import LimiteTaxa
 from src.storage.cache_openmeteo import CacheOpenMeteo
 
 logger = logging.getLogger(__name__)
@@ -64,12 +64,12 @@ LOTE_WORKERS_PADRAO = 5
 # interna deles e, com mais de 5 na fila, vira erro "Too many concurrent
 # requests". Testamos com `max_concorrentes=4` em produção e o resultado
 # não melhorou sobre o baseline sem limiter algum — bate com esse limite
-# real ser 1, não um número maior que dava pra tunar. `intervalo_minimo_
-# segundos=0.15` continua útil para não haver duas concessões no mesmo
+# real ser 1, não um número maior que dava pra tunar. `intervalo_minimo=
+# 0.15` continua útil para não haver duas concessões no mesmo
 # instante quando o slot único libera.
-LIMITER_PADRAO = RateLimiter(
+LIMITER_PADRAO = LimiteTaxa(
     max_por_minuto=500, max_por_hora=4500,
-    intervalo_minimo_segundos=0.15, max_concorrentes=1,
+    intervalo_minimo=0.15, max_concorrentes=1,
 )
 
 JANELA_SEMPRE_EXPIRA_HORAS = 3
@@ -127,7 +127,7 @@ def _post_lote(
     max_retries: int,
     backoff_factor: float,
     session: requests.Session,
-    limiter: RateLimiter = LIMITER_PADRAO,
+    limiter: LimiteTaxa = LIMITER_PADRAO,
 ) -> list[dict]:
     """Um único POST para um lote de pontos. Retorna a lista de objetos da resposta (um por ponto)."""
     corpo: dict[str, Any] = {
@@ -141,7 +141,7 @@ def _post_lote(
     payload: list[dict] | None = None
     last_exc: Exception | None = None
     for tentativa in range(1, max_retries + 1):
-        limiter.acquire()
+        limiter.adquirir()
         try:
             resp = session.post(FORECAST_URL, json=corpo, timeout=timeout)
             resp.raise_for_status()
@@ -177,7 +177,7 @@ def _post_lote(
                 time.sleep(espera)
                 espera = 0.0
         finally:
-            limiter.release()
+            limiter.liberar()
         if payload is None and tentativa < max_retries and espera:
             time.sleep(espera)
 

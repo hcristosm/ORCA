@@ -14,6 +14,7 @@ Versões até a 1.0.0 usam o formato anterior, com seções
 
 ### REFACTOR
 - refactor(dashboard): a lógica sem DOM dos avisos do INMET (região da UF, data da API lida em Brasília, dia em Brasília, recorte por UF, contagem de municípios e ordem por severidade) sai do `app.js` para o `calculo.js`, com 12 testes em `tests/js/calculo.html`. Antes ela não tinha teste nenhum. O service worker sobe para `orca-casca-v4`
+- refactor(ingest): o limitador de taxa da Open-Meteo passa de `src/ingest/rate_limiter.py` (`RateLimiter`) para `src/limite_taxa.py` (`LimiteTaxa`), cópia idêntica do KRILL. Só mudam os nomes: `acquire`/`release` viram `adquirir`/`liberar` e `intervalo_minimo_segundos` vira `intervalo_minimo`; os tetos e as esperas são os mesmos, conferidos lado a lado com relógio falso em 3.000 sequências aleatórias e nas 6.000 chamadas do `LIMITER_PADRAO`. Os testes do ORCA seguem em `tests/test_limite_taxa_orca.py`, com todos os casos, e os do KRILL entram em `tests/test_limite_taxa.py`
 
 ### CHORE
 - docs: o `CLAUDE.md` volta a ser versionado, com o mapa do projeto e as regras de publicação para quem chega ao código por um agente. Só local, ele já tinha sumido do disco sem ninguém notar

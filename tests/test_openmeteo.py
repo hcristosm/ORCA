@@ -106,11 +106,11 @@ def test_fetch_precipitacao_batch_busca_lotes_concorrentemente(monkeypatch):
     Cada resposta simulada demora 0.1s pra "chegar"; se os 4 lotes fossem
     buscados um a um, o total seria >= 0.4s. Concorrente, fica bem abaixo. O
     espaçamento mínimo entre requisições do `LIMITER_PADRAO` (ver
-    `test_rate_limiter.py`) é neutralizado aqui para isolar só a concorrência
+    `test_limite_taxa_orca.py`) é neutralizado aqui para isolar só a concorrência
     do thread pool.
     """
-    monkeypatch.setattr(openmeteo.LIMITER_PADRAO, "acquire", lambda: None)
-    monkeypatch.setattr(openmeteo.LIMITER_PADRAO, "release", lambda: None)
+    monkeypatch.setattr(openmeteo.LIMITER_PADRAO, "adquirir", lambda: None)
+    monkeypatch.setattr(openmeteo.LIMITER_PADRAO, "liberar", lambda: None)
     horas = ["2026-08-10T00:00"]
     pontos = [(-23.0 - i * 0.01, -46.0) for i in range(4)]
 
@@ -131,8 +131,8 @@ def test_fetch_precipitacao_batch_busca_lotes_concorrentemente(monkeypatch):
 @responses.activate
 def test_fetch_precipitacao_batch_usa_rate_limiter_compartilhado(monkeypatch):
     chamadas = []
-    monkeypatch.setattr(openmeteo.LIMITER_PADRAO, "acquire", lambda: chamadas.append(1))
-    monkeypatch.setattr(openmeteo.LIMITER_PADRAO, "release", lambda: None)
+    monkeypatch.setattr(openmeteo.LIMITER_PADRAO, "adquirir", lambda: chamadas.append(1))
+    monkeypatch.setattr(openmeteo.LIMITER_PADRAO, "liberar", lambda: None)
 
     horas = ["2026-08-10T00:00"]
     pontos = [(-23.0 - i * 0.01, -46.0) for i in range(3)]
@@ -537,9 +537,9 @@ def test_backoff_libera_slot_salvo_em_429(monkeypatch, status, slot_livre_na_esp
     429 é limite por IP e espera segurando o slot (pausa global de propósito)."""
     import requests
 
-    from src.ingest.rate_limiter import RateLimiter
+    from src.limite_taxa import LimiteTaxa
 
-    limiter = RateLimiter(10**6, 10**6, max_concorrentes=1)
+    limiter = LimiteTaxa(10**6, 10**6, max_concorrentes=1)
     observado = []
 
     def sleep_espiao(_segundos):

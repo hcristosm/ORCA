@@ -2,7 +2,7 @@ import threading
 import time
 from itertools import pairwise
 
-from src.ingest.rate_limiter import RateLimiter
+from src.limite_taxa import LimiteTaxa
 
 
 class RelogioFalso:
@@ -18,9 +18,9 @@ class RelogioFalso:
         self.agora += segundos
 
 
-def _limiter(max_por_minuto: int = 600, max_por_hora: int = 5000) -> tuple[RateLimiter, RelogioFalso]:
+def _limiter(max_por_minuto: int = 600, max_por_hora: int = 5000) -> tuple[LimiteTaxa, RelogioFalso]:
     relogio = RelogioFalso()
-    limiter = RateLimiter(
+    limiter = LimiteTaxa(
         max_por_minuto=max_por_minuto,
         max_por_hora=max_por_hora,
         relogio=relogio.tempo,
@@ -32,8 +32,8 @@ def _limiter(max_por_minuto: int = 600, max_por_hora: int = 5000) -> tuple[RateL
 def test_acquire_nao_bloqueia_abaixo_do_limite():
     limiter, relogio = _limiter(max_por_minuto=2, max_por_hora=100)
 
-    limiter.acquire()
-    limiter.acquire()
+    limiter.adquirir()
+    limiter.adquirir()
 
     assert relogio.agora == 0.0
 
@@ -41,9 +41,9 @@ def test_acquire_nao_bloqueia_abaixo_do_limite():
 def test_acquire_bloqueia_ate_a_janela_de_minuto_abrir():
     limiter, relogio = _limiter(max_por_minuto=2, max_por_hora=100)
 
-    limiter.acquire()
-    limiter.acquire()
-    limiter.acquire()
+    limiter.adquirir()
+    limiter.adquirir()
+    limiter.adquirir()
 
     assert relogio.agora == 60.0
 
@@ -51,9 +51,9 @@ def test_acquire_bloqueia_ate_a_janela_de_minuto_abrir():
 def test_acquire_respeita_teto_por_hora_mesmo_com_folga_no_minuto():
     limiter, relogio = _limiter(max_por_minuto=100, max_por_hora=2)
 
-    limiter.acquire()
-    limiter.acquire()
-    limiter.acquire()
+    limiter.adquirir()
+    limiter.adquirir()
+    limiter.adquirir()
 
     assert relogio.agora == 3600.0
 
@@ -61,23 +61,23 @@ def test_acquire_respeita_teto_por_hora_mesmo_com_folga_no_minuto():
 def test_acquire_nao_bloqueia_depois_que_a_janela_desliza():
     limiter, relogio = _limiter(max_por_minuto=1, max_por_hora=100)
 
-    limiter.acquire()
+    limiter.adquirir()
     relogio.agora = 61.0
-    limiter.acquire()
+    limiter.adquirir()
 
     assert relogio.agora == 61.0
 
 
 def test_acquire_espaca_requisicoes_com_intervalo_minimo():
     relogio = RelogioFalso()
-    limiter = RateLimiter(
-        max_por_minuto=1000, max_por_hora=100000, intervalo_minimo_segundos=5.0,
+    limiter = LimiteTaxa(
+        max_por_minuto=1000, max_por_hora=100000, intervalo_minimo=5.0,
         relogio=relogio.tempo, dormir=relogio.dormir,
     )
 
-    limiter.acquire()
-    limiter.acquire()
-    limiter.acquire()
+    limiter.adquirir()
+    limiter.adquirir()
+    limiter.adquirir()
 
     assert relogio.agora == 10.0
 
@@ -85,9 +85,9 @@ def test_acquire_espaca_requisicoes_com_intervalo_minimo():
 def test_acquire_intervalo_minimo_nao_bloqueia_quando_zero():
     limiter, relogio = _limiter(max_por_minuto=1000, max_por_hora=100000)
 
-    limiter.acquire()
-    limiter.acquire()
-    limiter.acquire()
+    limiter.adquirir()
+    limiter.adquirir()
+    limiter.adquirir()
 
     assert relogio.agora == 0.0
 
@@ -97,15 +97,15 @@ def test_acquire_intervalo_minimo_evita_rajadas_sob_concorrencia_real():
     não devem poder disparar a requisição no mesmo instante — precisa haver
     espaçamento mínimo real entre elas, não só um teto de contagem por janela.
     """
-    limiter = RateLimiter(
-        max_por_minuto=1000, max_por_hora=100000, intervalo_minimo_segundos=0.05,
+    limiter = LimiteTaxa(
+        max_por_minuto=1000, max_por_hora=100000, intervalo_minimo=0.05,
         relogio=time.monotonic, dormir=time.sleep,
     )
     instantes: list[float] = []
     lock = threading.Lock()
 
     def registrar() -> None:
-        limiter.acquire()
+        limiter.adquirir()
         with lock:
             instantes.append(time.monotonic())
 
@@ -125,7 +125,7 @@ def test_max_concorrentes_limita_requisicoes_em_voo_simultaneas():
     uma requisição pode ficar em voo por segundos. `max_concorrentes` precisa
     limitar quantas ficam abertas ao mesmo tempo, não só a taxa de início.
     """
-    limiter = RateLimiter(
+    limiter = LimiteTaxa(
         max_por_minuto=100000, max_por_hora=100000, max_concorrentes=2,
         relogio=time.monotonic, dormir=time.sleep,
     )
@@ -135,7 +135,7 @@ def test_max_concorrentes_limita_requisicoes_em_voo_simultaneas():
 
     def tarefa() -> None:
         nonlocal em_voo, pico
-        limiter.acquire()
+        limiter.adquirir()
         try:
             with lock:
                 em_voo += 1
@@ -144,7 +144,7 @@ def test_max_concorrentes_limita_requisicoes_em_voo_simultaneas():
             with lock:
                 em_voo -= 1
         finally:
-            limiter.release()
+            limiter.liberar()
 
     threads = [threading.Thread(target=tarefa) for _ in range(6)]
     for t in threads:
@@ -158,21 +158,21 @@ def test_max_concorrentes_limita_requisicoes_em_voo_simultaneas():
 def test_max_concorrentes_none_nao_limita_concorrencia():
     limiter, relogio = _limiter(max_por_minuto=1000, max_por_hora=100000)
 
-    limiter.acquire()
-    limiter.acquire()
-    limiter.release()
-    limiter.release()
+    limiter.adquirir()
+    limiter.adquirir()
+    limiter.liberar()
+    limiter.liberar()
 
     assert relogio.agora == 0.0
 
 
 def test_acquire_e_thread_safe_sob_concorrencia_real():
-    limiter = RateLimiter(max_por_minuto=1000, max_por_hora=100000, relogio=time.monotonic, dormir=time.sleep)
+    limiter = LimiteTaxa(max_por_minuto=1000, max_por_hora=100000, relogio=time.monotonic, dormir=time.sleep)
     contagens: list[int] = []
     lock = threading.Lock()
 
     def registrar() -> None:
-        limiter.acquire()
+        limiter.adquirir()
         with lock:
             contagens.append(1)
 

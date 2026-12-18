@@ -188,11 +188,11 @@ def test_exportar_nacional_exporta_ufs_concorrentemente(tmp_path: Path, monkeypa
     então 3 UFs geram 6 passagens pela barreira: 2 rodadas completas de 3.
     O espaçamento mínimo entre requisições do `LIMITER_PADRAO` (ver
     `src/ingest/openmeteo.py`) é uma preocupação à parte (coberta em
-    `tests/test_rate_limiter.py`); aqui ele é neutralizado para isolar só a
+    `tests/test_limite_taxa_orca.py`); aqui ele é neutralizado para isolar só a
     concorrência do thread pool.
     """
-    monkeypatch.setattr(openmeteo.LIMITER_PADRAO, "acquire", lambda: None)
-    monkeypatch.setattr(openmeteo.LIMITER_PADRAO, "release", lambda: None)
+    monkeypatch.setattr(openmeteo.LIMITER_PADRAO, "adquirir", lambda: None)
+    monkeypatch.setattr(openmeteo.LIMITER_PADRAO, "liberar", lambda: None)
     salvar_setores(_setores_uf("SP", "SP1", -46.60, -23.50), caminho_setores_beluga("SP", tmp_path))
     salvar_setores(_setores_uf("RJ", "RJ1", -43.20, -22.90), caminho_setores_beluga("RJ", tmp_path))
     salvar_setores(_setores_uf("MG", "MG1", -44.00, -19.90), caminho_setores_beluga("MG", tmp_path))

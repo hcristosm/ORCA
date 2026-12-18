@@ -62,7 +62,7 @@ def exportar_nacional(
     para aquele lote) — mas essas ganham uma 2a tentativa em série, ao final
     da 1a passada concorrente: na prática, uma fração pequena de UFs esgota
     os retries por rate limiting momentâneo da Open-Meteo mesmo com o
-    limiter global (ver `src/ingest/rate_limiter.py`), e essa 2a passada,
+    limiter global (ver `src/limite_taxa.py`), e essa 2a passada,
     sem a concorrência das outras UFs, recupera a maioria delas.
 
     `cache_openmeteo`, se informado, é repassado para `exportar_dashboard` de
