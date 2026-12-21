@@ -196,7 +196,7 @@
       corpo =
         `<p class="card-area-estado erro">${escaparHtml(area.erro)}</p>` +
         `<button class="botao-retentar" type="button" data-retentar="${area.id}">` +
-        `<svg class="icone"><use href="icons/sprite.svg#icon-refresh-cw"></use></svg>Tentar novamente</button>`;
+        `<svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-refresh-cw"></use></svg>Tentar novamente</button>`;
     } else {
       // Mesma janela do painel principal (24h ou 72h), não sempre 72h.
       const chuva = janelaAtual() === 24 ? area.chuva24 : area.chuva72;
@@ -212,9 +212,9 @@
 
     const acoesExportar = area.estado === "pronto"
       ? `<button class="botao-exportar" type="button" data-exportar-csv="${area.id}" title="Exportar CSV">` +
-        `<svg class="icone"><use href="icons/sprite.svg#icon-download"></use></svg></button>` +
+        `<svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-download"></use></svg></button>` +
         `<button class="botao-exportar" type="button" data-exportar-pdf="${area.id}" title="Exportar PDF">` +
-        `<svg class="icone"><use href="icons/sprite.svg#icon-printer"></use></svg></button>`
+        `<svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-printer"></use></svg></button>`
       : "";
 
     return (
@@ -222,7 +222,7 @@
       `<div class="card-area-cabecalho"><b>${escaparHtml(area.nome)}</b>` +
       `<div class="card-area-acoes">` + acoesExportar +
       `<button class="botao-remover" type="button" data-remover="${area.id}" aria-label="Remover área">` +
-      `<svg class="icone"><use href="icons/sprite.svg#icon-trash-2"></use></svg></button></div></div>` +
+      `<svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-trash-2"></use></svg></button></div></div>` +
       badge + corpo + `</div>`
     );
   }

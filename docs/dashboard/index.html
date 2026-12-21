@@ -81,11 +81,6 @@
     </div>
 
     <div class="controles">
-      <div class="campo campo-uf">
-        <label for="ufSelect">Estado</label>
-        <select id="ufSelect"></select>
-      </div>
-
       <div class="campo campo-municipio">
         <label for="buscaMunicipio">Munic&iacute;pio</label>
         <div class="busca">
@@ -94,33 +89,38 @@
         </div>
       </div>
 
+      <div class="campo campo-uf">
+        <label for="ufSelect">Estado</label>
+        <select id="ufSelect"></select>
+      </div>
+
       <div class="campo campo-criterio">
         <label for="criterioSelect">Crit&eacute;rio</label>
         <select id="criterioSelect"></select>
       </div>
 
       <div class="campo">
-        <label><svg class="icone"><use href="icons/sprite.svg#icon-clock"></use></svg>Janela</label>
+        <label><svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-clock"></use></svg>Janela</label>
         <div class="toggle-janela" id="janelaToggle">
           <button data-janela="24" type="button">24h</button>
           <button data-janela="72" type="button" class="ativo">72h</button>
         </div>
       </div>
-
-      <button class="botao-tema" id="botaoTema" type="button" aria-label="Alternar tema claro e escuro">
-        <svg class="icone icone-sol"><use href="icons/sprite.svg#icon-sun"></use></svg>
-        <svg class="icone icone-lua"><use href="icons/sprite.svg#icon-moon"></use></svg>
-      </button>
     </div>
 
     <nav class="abas" id="abas" aria-label="Vis&otilde;es">
       <button type="button" data-vista="vistaMapa" class="ativo" aria-current="page">
-        <svg class="icone"><use href="icons/sprite.svg#icon-map-pin"></use></svg>Mapa</button>
+        <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-map-pin"></use></svg>Mapa</button>
       <button type="button" data-vista="vistaAreas">
-        <svg class="icone"><use href="icons/sprite.svg#icon-upload"></use></svg>Minhas &aacute;reas</button>
+        <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-upload"></use></svg>Minhas &aacute;reas</button>
       <button type="button" data-vista="vistaTutorial">
-        <svg class="icone"><use href="icons/sprite.svg#icon-info"></use></svg>Tutorial</button>
+        <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-info"></use></svg>Tutorial</button>
     </nav>
+
+    <button class="botao-tema" id="botaoTema" type="button" aria-label="Alternar tema claro e escuro">
+      <svg class="icone icone-sol" aria-hidden="true"><use href="icons/sprite.svg#icon-sun"></use></svg>
+      <svg class="icone icone-lua" aria-hidden="true"><use href="icons/sprite.svg#icon-moon"></use></svg>
+    </button>
   </div>
 </header>
 
@@ -128,11 +128,11 @@
      esconde tudo isto e o cabeçalho acima volta a mandar. Ver movel.js. -->
 <header class="barra-movel" id="barraMovel">
   <button type="button" class="barra-botao" id="barraVoltar" aria-label="Voltar ao estado" hidden>
-    <svg class="icone"><use href="icons/sprite.svg#icon-corner-up-left"></use></svg></button>
+    <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-corner-up-left"></use></svg></button>
   <b class="barra-marca" id="barraMarca">ORCA</b>
   <div class="barra-busca" id="barraBusca"></div>
   <button type="button" class="barra-botao" id="barraAjustes" aria-label="Ajustes" aria-controls="gaveta" aria-expanded="false">
-    <svg class="icone"><use href="icons/sprite.svg#icon-sliders"></use></svg></button>
+    <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-sliders"></use></svg></button>
 </header>
 
 <main id="vistas">
@@ -141,7 +141,7 @@
   <div class="perto-topo">
     <h2>Perto de mim</h2>
     <button type="button" class="barra-botao" id="pertoLocalizar" aria-label="Consultar de novo pela minha localiza&ccedil;&atilde;o">
-      <svg class="icone"><use href="icons/sprite.svg#icon-crosshair"></use></svg></button>
+      <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-crosshair"></use></svg></button>
   </div>
   <p class="perto-aviso" id="pertoAviso" hidden></p>
   <section class="perto-veredito" id="pertoVeredito" aria-live="polite"></section>
@@ -155,38 +155,28 @@
 <div class="vista-movel" id="vistaMais" hidden>
   <nav class="lista-mais" aria-label="Mais op&ccedil;&otilde;es">
     <button type="button" data-mais="vistaAreas">
-      <svg class="icone"><use href="icons/sprite.svg#icon-upload"></use></svg>Minhas &aacute;reas</button>
+      <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-upload"></use></svg>Minhas &aacute;reas</button>
     <button type="button" data-mais="vistaTutorial">
-      <svg class="icone"><use href="icons/sprite.svg#icon-info"></use></svg>Tutorial</button>
+      <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-info"></use></svg>Tutorial</button>
     <button type="button" data-mais="vistaTutorial" data-ancora="creditos">
-      <svg class="icone"><use href="icons/sprite.svg#icon-info"></use></svg>Cr&eacute;ditos e licen&ccedil;as</button>
+      <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-info"></use></svg>Cr&eacute;ditos e licen&ccedil;as</button>
     <button type="button" data-mais="tema">
-      <svg class="icone"><use href="icons/sprite.svg#icon-moon"></use></svg>Alternar tema claro/escuro</button>
+      <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-moon"></use></svg>Alternar tema claro/escuro</button>
     <a href="https://github.com/hcristosm/ORCA#readme">
-      <svg class="icone"><use href="icons/sprite.svg#icon-external-link"></use></svg>Sobre o projeto</a>
+      <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-external-link"></use></svg>Sobre o projeto</a>
   </nav>
 </div>
 
 <div class="shell" id="vistaMapa">
 
-  <!-- painel lateral: recorte, contadores, r&eacute;gua, setores em aten&ccedil;&atilde;o, avisos e munic&iacute;pios.
+  <!-- painel lateral: r&eacute;gua, recorte e contadores, setores em aten&ccedil;&atilde;o, avisos e munic&iacute;pios.
        Uma coluna s&oacute;, para o mapa ficar com o resto da tela. -->
   <aside class="coluna coluna-contexto">
     <nav class="navegacao" aria-label="Navega&ccedil;&atilde;o">
       <button type="button" class="botao-voltar" id="botaoVoltar" hidden>
-        <svg class="icone"><use href="icons/sprite.svg#icon-corner-up-left"></use></svg>Voltar ao estado</button>
+        <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-corner-up-left"></use></svg>Voltar ao estado</button>
       <ol class="trilha" id="trilha"></ol>
     </nav>
-
-    <section class="bloco bloco-contadores">
-      <div class="bloco-cabecalho">
-        <h2 id="tituloRecorte">Estado inteiro</h2>
-        <span class="contagem" id="contagemRecorte"></span>
-      </div>
-      <div class="contadores" id="cards"></div>
-      <p class="nota-sobreposicao" id="notaSobreposicao" hidden></p>
-      <p class="nota-filtro">Clique num n&uacute;mero para esconder essa classe do mapa.</p>
-    </section>
 
     <!-- A r&eacute;gua: onde o estado est&aacute;, em rela&ccedil;&atilde;o &agrave; linha que voc&ecirc; desenhou. -->
     <section class="bloco bloco-regua">
@@ -209,15 +199,25 @@
       </div>
     </section>
 
-      <section class="bloco">
+    <section class="bloco bloco-contadores">
+      <div class="bloco-cabecalho">
+        <h2 id="tituloRecorte">Estado inteiro</h2>
+        <span class="contagem" id="contagemRecorte"></span>
+      </div>
+      <div class="contadores" id="cards"></div>
+      <p class="nota-sobreposicao" id="notaSobreposicao" hidden></p>
+      <p class="nota-filtro">Clique num n&uacute;mero para esconder essa classe do mapa.</p>
+    </section>
+
+    <section class="bloco">
       <div class="bloco-cabecalho">
         <h2 id="tituloTabela">Setores em aten&ccedil;&atilde;o</h2>
         <div class="bloco-cabecalho-acoes">
           <span class="contagem" id="contagemAtencao"></span>
           <button class="botao-exportar" type="button" id="botaoExportarTabelaCSV" title="Exportar tabela como CSV">
-            <svg class="icone"><use href="icons/sprite.svg#icon-download"></use></svg>CSV</button>
+            <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-download"></use></svg>CSV</button>
           <button class="botao-exportar" type="button" id="botaoExportarTabelaPDF" title="Exportar tabela como PDF">
-            <svg class="icone"><use href="icons/sprite.svg#icon-printer"></use></svg>PDF</button>
+            <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-printer"></use></svg>PDF</button>
         </div>
       </div>
       <div class="tabela-scroll">
@@ -236,7 +236,7 @@
 
     <section class="bloco" id="blocoAlertaPrevisto" hidden>
       <div class="bloco-cabecalho">
-        <h2><svg class="icone"><use href="icons/sprite.svg#icon-triangle-alert"></use></svg>Alerta previsto</h2>
+        <h2><svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-triangle-alert"></use></svg>Alerta previsto</h2>
         <span class="contagem viva" id="contagemPrevisto"></span>
       </div>
       <div class="tabela-scroll">
@@ -251,7 +251,7 @@
 
     <section class="bloco" id="blocoAvisosInmet">
       <div class="bloco-cabecalho">
-        <h2><svg class="icone"><use href="icons/sprite.svg#icon-triangle-alert"></use></svg>Avisos do INMET</h2>
+        <h2><svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-triangle-alert"></use></svg>Avisos do INMET</h2>
         <span class="contagem" id="contagemAvisos"></span>
       </div>
       <div class="filtros-avisos">
@@ -274,7 +274,7 @@
         <span class="contagem" id="estacaoRotulo"></span>
       </div>
       <div class="grafico-caixa" id="graficoCaixa" hidden>
-        <canvas id="grafico"></canvas>
+        <canvas id="grafico" role="img" aria-labelledby="tituloSerie"></canvas>
       </div>
       <ul class="lista-municipios" id="listaMunicipios"></ul>
       <div class="vazio" id="graficoVazio" hidden></div>
@@ -284,13 +284,13 @@
     <div class="agora" id="agora" hidden></div>
 
     <footer>
-      <span>Dados p&uacute;blicos da CPRM/SGB e de prefeituras, IBGE, Open-Meteo, INMET, RainViewer e NOAA.
-        Site est&aacute;tico, atualizado diariamente. C&oacute;digo sob AGPL-3.0-or-later.</span>
-      <span>
-        <a href="#creditos" data-ancora="creditos">Cr&eacute;ditos e licen&ccedil;as</a> &middot;
-        <a href="https://github.com/hcristosm/ORCA#readme">Sobre o projeto</a> &middot;
-        <a href="https://github.com/hcristosm/ORCA">GitHub <svg class="icone"><use href="icons/sprite.svg#icon-external-link"></use></svg></a>
-      </span>
+      <p>Dados p&uacute;blicos da CPRM/SGB e de prefeituras, IBGE, Open-Meteo, INMET, RainViewer e NOAA.
+        Site est&aacute;tico, atualizado diariamente. C&oacute;digo sob AGPL-3.0-or-later.</p>
+      <ul class="rodape-links">
+        <li><a href="#creditos" data-ancora="creditos">Cr&eacute;ditos e licen&ccedil;as</a></li>
+        <li><a href="https://github.com/hcristosm/ORCA#readme">Sobre o projeto</a></li>
+        <li><a href="https://github.com/hcristosm/ORCA">GitHub <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-external-link"></use></svg></a></li>
+      </ul>
     </footer>
   </aside>
 
@@ -305,7 +305,7 @@
   <section class="areas" id="areasCustomizadas">
     <div class="areas-cabecalho">
       <h2>Minhas &aacute;reas</h2>
-      <span class="rotulo-inst">roda no seu navegador</span>
+      <p class="rotulo-inst">Roda no seu navegador.</p>
     </div>
     <p class="areas-intro">
       O mapeamento oficial de setores n&atilde;o cobre tudo. Carregue uma &aacute;rea sua (GeoJSON, KML ou shapefile
@@ -316,7 +316,7 @@
 
     <div class="upload-linha">
       <label for="uploadArquivo" class="botao-upload">
-        <svg class="icone"><use href="icons/sprite.svg#icon-upload"></use></svg>
+        <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-upload"></use></svg>
         Carregar arquivo
       </label>
       <input type="file" id="uploadArquivo" accept=".geojson,.json,.kml,.zip" hidden>
@@ -344,7 +344,7 @@
   <article class="areas tutorial">
     <div class="areas-cabecalho">
       <h2>Como ler a r&eacute;gua e escolher o limiar</h2>
-      <span class="rotulo-inst">n&atilde;o &eacute; alerta oficial</span>
+      <p class="rotulo-inst">N&atilde;o &eacute; alerta oficial.</p>
     </div>
     <p class="areas-intro">
       O ORCA cruza duas informa&ccedil;&otilde;es: os setores de risco geol&oacute;gico mapeados pelo Servi&ccedil;o
@@ -553,20 +553,20 @@
   <div class="gaveta-cabecalho">
     <h2 id="gavetaTitulo">Ajustes</h2>
     <button type="button" class="barra-botao" id="gavetaFechar" aria-label="Fechar ajustes">
-      <svg class="icone"><use href="icons/sprite.svg#icon-x"></use></svg></button>
+      <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-x"></use></svg></button>
   </div>
   <div class="gaveta-corpo" id="gavetaCorpo"></div>
 </div>
 
 <nav class="abas-movel" id="abasMovel" aria-label="Se&ccedil;&otilde;es">
   <button type="button" data-vista-movel="perto">
-    <svg class="icone"><use href="icons/sprite.svg#icon-crosshair"></use></svg>Perto</button>
+    <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-crosshair"></use></svg>Perto</button>
   <button type="button" data-vista-movel="mapa">
-    <svg class="icone"><use href="icons/sprite.svg#icon-map-pin"></use></svg>Mapa</button>
+    <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-map-pin"></use></svg>Mapa</button>
   <button type="button" data-vista-movel="alertas">
-    <svg class="icone"><use href="icons/sprite.svg#icon-triangle-alert"></use></svg>Alertas</button>
+    <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-triangle-alert"></use></svg>Alertas</button>
   <button type="button" data-vista-movel="mais">
-    <svg class="icone"><use href="icons/sprite.svg#icon-menu"></use></svg>Mais</button>
+    <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-menu"></use></svg>Mais</button>
 </nav>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"

@@ -12,6 +12,16 @@ Versões até a 1.0.0 usam o formato anterior, com seções
 
 ## [Não publicado]
 
+### FEATURES
+- feat(dashboard): interface redesenhada com a skill [Hallmark](https://github.com/Nutlope/hallmark) (redesign completo, escopo de app). A coluna lateral abre pela régua, com a contagem de setores acima do limiar como figura principal (vermelha quando passa de zero), e só depois vêm os contadores por grau. A barra do topo põe a busca primeiro e o tema no fim. No tablet o mapa entra logo depois da régua e dos contadores, e não mais no fim da página. A marca continua a mesma: Plex, a água azul, o sinal vermelho só para limiar ultrapassado e a hachura do grau. Ficaram todos os ids, links, campos e o markup que o JS consulta (conferido pelo `sloplint --kept`: 16/16 links, 9/9 campos, 84/84 seletores, 20/20 títulos)
+
+### FIXES
+- fix(dashboard): rolagem lateral a 768px, contraste abaixo de 4,5:1 no texto fraco (2,95:1 antes) e na borda dos campos, valor do limiar coberto pelo losango da régua, foco de teclado invisível na régua (o range é transparente) e controle de camadas e atribuição claros no modo escuro (o `leaflet.css` ganhava no empate)
+- fix(dashboard): ícones decorativos com `aria-hidden` (HTML e templates do JS) e o gráfico de municípios rotulado pelo título da seção
+
+### REFACTOR
+- refactor(dashboard): `style.css` reescrito como um sistema só, no lugar de três camadas que se desfaziam pela ordem. As paletas clara e escura ficam declaradas uma vez em `:root` e os blocos de modo só remapeiam. Saem as cores soltas, os rótulos em caixa alta espaçada e o mono como enfeite: ele fica só para medida e código. Os tokens que o JS lê (`--agua`, `--sinal`, `--risco-*`, `--serie-chuva`, `--contorno-atencao`, `--tinta-fraca`, `--fio-cor`, `--hachura-*`) seguem com os mesmos nomes. Nenhum arquivo novo na casca, então o `CACHE_CASCA` não muda
+
 ## [3.1.1] - 2026-12-18
 
 ### REFACTOR

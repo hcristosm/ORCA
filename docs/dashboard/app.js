@@ -1605,7 +1605,7 @@
         `<h3>${escaparHtml(p.munic)}</h3>` +
         `<p class="cartao-meta"><span class="mono">${escaparHtml(p.num_setor)}</span> · Grau ${escaparHtml(rotuloGrau(p.grau_risco))}${distancia}</p>` +
       `</div><button type="button" class="cartao-fechar" data-fechar aria-label="Fechar">` +
-        `<svg class="icone"><use href="icons/sprite.svg#icon-x"></use></svg></button></div>` +
+        `<svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-x"></use></svg></button></div>` +
       `<div class="cartao-numeros">` +
         `<div><small>Chuva ${estado.janela}h</small><b>${typeof r.chuva === "number" ? formatarMm(r.chuva) + " mm" : "—"}</b></div>` +
         `<div><small>Limiar</small><b>${estado.limiar} mm</b></div>` +
@@ -1613,8 +1613,8 @@
       `<p class="cartao-resposta ${r.classe}">${escaparHtml(r.frase)}</p>` +
       linhasProveniencia(p) +
       `<div class="cartao-acoes">` +
-        `<button type="button" data-compartilhar><svg class="icone"><use href="icons/sprite.svg#icon-share-2"></use></svg>Compartilhar</button>` +
-        `<a class="primario" href="${rota}" target="_blank" rel="noopener"><svg class="icone"><use href="icons/sprite.svg#icon-navigation"></use></svg>Rota até aqui</a>` +
+        `<button type="button" data-compartilhar><svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-share-2"></use></svg>Compartilhar</button>` +
+        `<a class="primario" href="${rota}" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-navigation"></use></svg>Rota até aqui</a>` +
       `</div>` +
       `<p class="cartao-aviso" data-aviso hidden></p>`;
     cartao.hidden = false;
@@ -1737,7 +1737,7 @@
       const div = L.DomUtil.create("div", "toolbar-mapa");
       div.innerHTML = BOTOES.map(([acao, icone, titulo]) =>
         `<button type="button" data-acao="${acao}" title="${titulo}" aria-label="${titulo}">` +
-        `<svg class="icone"><use href="icons/sprite.svg#${icone}"></use></svg></button>`).join("");
+        `<svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#${icone}"></use></svg></button>`).join("");
       L.DomEvent.disableClickPropagation(div);
       div.addEventListener("click", ev => {
         const acao = ev.target.closest("button[data-acao]")?.dataset.acao;
@@ -2097,7 +2097,7 @@
       return `<button type="button" class="${classe}" data-filtro="${escaparHtml(c.filtro)}" aria-pressed="${visivel}"` +
         ` title="${visivel ? "Esconder" : "Mostrar"} no mapa">` +
         `<span class="valor">${c.valor}</span>` +
-        `<span class="rotulo"><svg class="icone"><use href="icons/sprite.svg#${c.icone}"></use></svg>` +
+        `<span class="rotulo"><svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#${c.icone}"></use></svg>` +
         `${escaparHtml(c.rotulo)}</span></button>`;
     }).join("");
 
@@ -2139,7 +2139,7 @@
   }
 
   function amostraHachura(idPattern) {
-    return `<svg class="amostra" viewBox="0 0 22 11" preserveAspectRatio="none">` +
+    return `<svg class="amostra" viewBox="0 0 22 11" preserveAspectRatio="none" aria-hidden="true">` +
       `<rect width="22" height="11" fill="${idPattern}"></rect></svg>`;
   }
 
@@ -2236,7 +2236,7 @@
     if (botao) {
       botao.innerHTML = `<span class="legenda-resumo" aria-hidden="true">` +
         grausPresentes().map(chave => amostraHachura(hachuraPorGrau(chave))).join("") +
-        `</span>Legenda<svg class="icone legenda-seta"><use href="icons/sprite.svg#icon-chevron-up"></use></svg>`;
+        `</span>Legenda<svg class="icone legenda-seta" aria-hidden="true"><use href="icons/sprite.svg#icon-chevron-up"></use></svg>`;
     }
   }
 
@@ -2279,7 +2279,7 @@
       keyboard: false,
       icon: L.divIcon({
         className: `pin-setor${previsto ? " previsto" : ""}`,
-        html: '<svg viewBox="0 0 24 24"><use href="icons/sprite.svg#icon-map-pin"></use></svg>',
+        html: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="icons/sprite.svg#icon-map-pin"></use></svg>',
         iconSize: [20, 20],
         iconAnchor: [10, 20],
       }),
@@ -2518,7 +2518,7 @@
           `<td>${escaparHtml(rotuloGrau(p.grau_risco))}</td>` +
           `<td class="num mm">${formatarMm(p[campo])}</td>` +
           `<td><button class="botao-exportar-linha" type="button" data-exportar-setor="${i}" title="Exportar este setor (PDF)">` +
-          `<svg class="icone"><use href="icons/sprite.svg#icon-printer"></use></svg></button></td></tr>`;
+          `<svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-printer"></use></svg></button></td></tr>`;
       }).join("");
     }
 
