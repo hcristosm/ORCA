@@ -25,7 +25,8 @@
 <link rel="icon" href="icons/orca-32.png" sizes="32x32">
 <link rel="icon" href="icons/orca-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/orca-apple-180.png">
-<meta name="theme-color" content="#10161a">
+<meta name="theme-color" content="#efede8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1520" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="style.css">
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -169,35 +170,14 @@
 
 <div class="shell" id="vistaMapa">
 
-  <!-- painel lateral: r&eacute;gua, recorte e contadores, setores em aten&ccedil;&atilde;o, avisos e munic&iacute;pios.
-       Uma coluna s&oacute;, para o mapa ficar com o resto da tela. -->
+  <!-- O mapa ocupa a tela; por cima dele flutuam a coluna de cart&otilde;es (recorte e
+       contadores, setores em aten&ccedil;&atilde;o, avisos, munic&iacute;pios) e, embaixo, a r&eacute;gua. -->
   <aside class="coluna coluna-contexto">
     <nav class="navegacao" aria-label="Navega&ccedil;&atilde;o">
       <button type="button" class="botao-voltar" id="botaoVoltar" hidden>
         <svg class="icone" aria-hidden="true"><use href="icons/sprite.svg#icon-corner-up-left"></use></svg>Voltar ao estado</button>
       <ol class="trilha" id="trilha"></ol>
     </nav>
-
-    <!-- A r&eacute;gua: onde o estado est&aacute;, em rela&ccedil;&atilde;o &agrave; linha que voc&ecirc; desenhou. -->
-    <section class="bloco bloco-regua">
-      <div class="regua">
-        <div class="regua-cabecalho">
-          <h1 class="regua-titulo" id="reguaTitulo">Chuva acumulada por setor de risco</h1>
-          <p class="regua-leitura" id="reguaLeitura"></p>
-        </div>
-
-        <div class="escala" id="escala">
-          <div class="escala-faixa" id="escalaFaixa" hidden></div>
-          <div class="escala-marcas" id="escalaMarcas"></div>
-          <div class="escala-trilho"></div>
-          <div id="escalaTicks"></div>
-          <div class="escala-limiar" id="escalaLimiar"></div>
-          <span class="escala-limiar-valor" id="escalaLimiarValor"></span>
-          <input type="range" id="limiarSlider" min="0" max="300" step="5" value="100"
-                 aria-label="Limiar de aten&ccedil;&atilde;o, em mil&iacute;metros">
-        </div>
-      </div>
-    </section>
 
     <section class="bloco bloco-contadores">
       <div class="bloco-cabecalho">
@@ -230,7 +210,7 @@
       </div>
       <div class="vazio" id="tabelaVazia">
         <strong>Nenhum setor passou de <span id="vazioLimiar">100</span>mm.</strong>
-        Arraste a r&eacute;gua ao lado para baixar o limiar e ver o que est&aacute; mais perto dele.
+        Baixe o limiar na r&eacute;gua para ver o que est&aacute; mais perto dele.
       </div>
     </section>
 
@@ -293,6 +273,29 @@
       </ul>
     </footer>
   </aside>
+
+  <div class="doca">
+    <!-- A r&eacute;gua: onde o estado est&aacute;, em rela&ccedil;&atilde;o &agrave; linha que voc&ecirc; desenhou. -->
+    <section class="bloco bloco-regua">
+      <div class="regua">
+        <div class="regua-cabecalho">
+          <h1 class="regua-titulo" id="reguaTitulo">Chuva acumulada por setor de risco</h1>
+          <p class="regua-leitura" id="reguaLeitura"></p>
+        </div>
+
+        <div class="escala" id="escala">
+          <div class="escala-faixa" id="escalaFaixa" hidden></div>
+          <div class="escala-marcas" id="escalaMarcas"></div>
+          <div class="escala-trilho"></div>
+          <div id="escalaTicks"></div>
+          <div class="escala-limiar" id="escalaLimiar"></div>
+          <span class="escala-limiar-valor" id="escalaLimiarValor"></span>
+          <input type="range" id="limiarSlider" min="0" max="300" step="5" value="100"
+                 aria-label="Limiar de aten&ccedil;&atilde;o, em mil&iacute;metros">
+        </div>
+      </div>
+    </section>
+  </div>
 
   <div class="coluna coluna-mapa">
     <div id="mapa"></div>

@@ -344,6 +344,20 @@
   function corAtencao() { return token("--contorno-atencao"); }
   function corSerie() { return token("--serie-chuva"); }
 
+  // No computador a coluna de cartões, a barra do topo e a doca da régua
+  // flutuam sobre o mapa. O CSS diz quanto de cada borda eles cobrem
+  // (--livre-*, em px sem unidade; zero no tablet, no celular e em tela cheia),
+  // e o enquadramento soma isso à folga para o recorte cair na parte à vista.
+  function enquadrarLimites(limites, folga, opcoes = {}) {
+    const estilo = getComputedStyle(document.getElementById("mapa"));
+    const livre = nome => parseFloat(estilo.getPropertyValue(nome)) || 0;
+    mapa.fitBounds(limites, {
+      ...opcoes,
+      paddingTopLeft: [livre("--livre-esq") + folga, livre("--livre-topo") + folga],
+      paddingBottomRight: [folga, livre("--livre-baixo") + folga],
+    });
+  }
+
   // A lista única do grau mora em calculo.js (window.ORCA.calculo). Daqui saem
   // a hachura, os contadores, a legenda, o filtro e o choropleth: cinco lugares,
   // uma lista. Antes eram três listas separadas, e o grau "Médio" não entrava em
@@ -1296,7 +1310,7 @@
     const camada = camadasAvisoPorId[id];
     if (!mapa || !camada) return;
     if (!mapa.hasLayer(camadaAvisosInmet)) camadaAvisosInmet.addTo(mapa);
-    mapa.fitBounds(camada.getBounds(), { padding: [20, 20] });
+    enquadrarLimites(camada.getBounds(), 20);
     camada.openPopup();
   }
 
@@ -1629,7 +1643,7 @@
         L.circleMarker(latlng, { radius: RAIO_PONTO_PX + 4, className: "marcador-ponto" }),
       style: { color: token("--agua"), weight: 3, fill: false },
     }).addTo(mapa);
-    if (enquadrar) mapa.fitBounds(destaqueSetor.getBounds(), { maxZoom: 16, padding: [48, 48] });
+    if (enquadrar) enquadrarLimites(destaqueSetor.getBounds(), 48, { maxZoom: 16 });
     sincronizarNavegacao("replace");
   }
 
@@ -1752,7 +1766,7 @@
 
   function enquadrarMapa() {
     const camada = camadaSetores || camadaChoropleth;
-    if (camada && camada.getBounds().isValid()) mapa.fitBounds(camada.getBounds(), { padding: [24, 24] });
+    if (camada && camada.getBounds().isValid()) enquadrarLimites(camada.getBounds(), 24);
   }
 
   function alternarMapaCheio() {
@@ -2364,7 +2378,7 @@
       // passam por aqui, e reenquadrar a cada tick jogava fora o zoom do usuário.
       const recorte = `${UF}|${estado.municipio}`;
       if (recorte !== recorteEnquadrado && camadaSetores.getBounds().isValid()) {
-        mapa.fitBounds(camadaSetores.getBounds(), { padding: [24, 24] });
+        enquadrarLimites(camadaSetores.getBounds(), 24);
         recorteEnquadrado = recorte;
       }
     }
@@ -2428,7 +2442,7 @@
 
     const recorte = `${UF}|`;
     if (colecao.features.length && recorte !== recorteEnquadrado) {
-      mapa.fitBounds(camadaChoropleth.getBounds(), { padding: [24, 24] });
+      enquadrarLimites(camadaChoropleth.getBounds(), 24);
       recorteEnquadrado = recorte;
     }
   }

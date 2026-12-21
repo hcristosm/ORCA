@@ -14,7 +14,7 @@
    a pessoa visita aquela UF. */
 "use strict";
 
-const CACHE_CASCA = "orca-casca-v4";
+const CACHE_CASCA = "orca-casca-v5";
 const CACHE_CDN = "orca-cdn-v1";
 const CACHES_ATUAIS = [CACHE_CASCA, CACHE_CDN];
 const LIMITE_REDE_MS = 4000;
@@ -35,11 +35,8 @@ const CASCA = [
   "icons/sprite.svg",
   "icons/orca-32.png",
   "icons/orca-192.png",
-  "fonts/plex-sans.woff2",
-  "fonts/plex-cond-600.woff2",
-  "fonts/plex-cond-700.woff2",
-  "fonts/plex-mono-400.woff2",
-  "fonts/plex-mono-500.woff2",
+  "fonts/geist.woff2",
+  "fonts/geist-mono.woff2",
   "data/ufs_disponiveis.json",
   "data/setores_pontos.json",
 ];
