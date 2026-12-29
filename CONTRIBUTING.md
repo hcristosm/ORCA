@@ -68,8 +68,8 @@ O CI roda estes quatro comandos a cada push e PR. Rode-os antes de commitar:
 ```bash
 .venv/bin/python -m pytest -q
 .venv/bin/python -m ruff check .
-.venv/bin/python -m mypy src
-.venv/bin/python -m bandit -q -c pyproject.toml -r src
+.venv/bin/python -m mypy src scripts
+.venv/bin/python -m bandit -q -c pyproject.toml -r src scripts
 ```
 
 Toda chamada de rede nos testes é mockada (`responses`): a suíte roda sem
@@ -107,7 +107,7 @@ normalmente a área afetada (`ingest`, `processing`, `export`, `dashboard`,
 `ci`, `readme`).
 
 Código, comentários, commits e documentação são em português. Toda mudança
-relevante ganha uma entrada no `CHANGELOG.md`, em `[Unreleased]`, agrupada por
+relevante ganha uma entrada no `CHANGELOG.md`, em `[Não publicado]`, agrupada por
 `FEATURES`, `FIXES`, `REFACTOR` ou `CHORE`.
 
 ## Pull requests
