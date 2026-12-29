@@ -17,27 +17,8 @@ remover dependência a acrescentar capacidade.
 
 ## Mapa
 
-```
-BELUGA v1 ─→ src/ingest/beluga.py ─→ data/beluga_<uf>.gpkg
-Open-Meteo ─→ src/ingest/openmeteo.py (+ src/limite_taxa.py)
-                    │
-src/processing/  cruzamento.py (centroides, acumulado) · grade_espacial.py
-                 (grade nacional adaptativa) · previsao.py (trajetória 72h)
-                    │
-src/export/      dashboard_data.py (uma UF) · nacional.py (27 UFs, grade
-                 compartilhada) · indice_setores.py ("Perto de mim")
-                    │
-docs/dashboard/data/*.{geojson,json} ─→ gh-pages
-```
-
 - `src/config.py`: **todo caminho de `data/` mora aqui** (`caminho_setores_beluga()`
   e afins). O prefixo `beluga_` é load-bearing: é por ele que a mescla mede o escopo.
-- `src/storage/`: GeoPackage dos setores (`__init__.py`) e cache SQLite da
-  Open-Meteo (`cache_openmeteo.py`, sincronizado entre runs via `gh-pages`).
-- `src/cli.py`: `baixar-beluga`, `atualizar-nacional`, `indexar-setores`,
-  `exportar-dashboard`.
-- `scripts/`: `conferir_publicacao.py` (a guarda), `mesclar_publicado.py`
-  (preserva UFs não regeneradas), geradores avulsos.
 - Vêm do [KRILL](https://github.com/hcristosm/KRILL) (commit `678e0f6`), idênticos:
   `.github/actions/*`, `dependabot.yml`, `ci.yml`, `release.yml`,
   `scripts/notas_release.py`, `src/limite_taxa.py` e os testes `test_versao.py`,
